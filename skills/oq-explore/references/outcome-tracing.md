@@ -11,6 +11,8 @@ Use only the stages the product's promise depends on. Do not demand database acc
 | Presentation | Reload/reopen exposes the saved result to the intended actor | Other actors or devices behave the same |
 | Semantics | Expected facts, relationships and constraints hold | The whole product or model is correct |
 
+Match the transition the product actually promises. For “at next sign-in”, sign out and re-enter with the intended account, then identify the same record. A reload tests reopening in the existing session. For recipient handoffs, distinguish a product preview from a separately signed-in recipient.
+
 Join observations by operation, entity and attempt—not by similar text alone. Keep original and retry attempts distinct. A client timeout or a failed follow-up refresh can coexist with a successful server write. Do not replay the write until its outcome or an accepted duplicate-safe strategy is known.
 
 Read the actual observation channel: a page displaying “503” does not establish HTTP 503, and a transient failed inner poll does not establish the final test failed. An HTML/source anomaly without an applicable requirement or observable effect is not automatically a product defect.

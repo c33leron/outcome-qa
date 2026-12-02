@@ -29,6 +29,16 @@ Load only relevant methods; preserve task scope and host permissions. Missing to
 '''.encode('utf-8')
 
 
+# Append the literal text shipped with 0.2.1 to the independent 0.1.0 fixture.
+LEGACY_0_2_1 = LEGACY_0_1_0.replace(b'<!-- outcome-qa:end -->', (
+    b'Read the exact entrypoint from the current host skill catalogue; never guess a marketplace, cache path or version. '
+    b'If stale, rediscover the selected method once; if unavailable, state the gap rather than claim it was loaded.\n'
+    b'After loading, name the selected method and purpose once before QA actions, unless the requested output format forbids it. '
+    b'Give execution workers the verified path or loaded instructions; give context-only reviewers excerpts, not file-reading duties.\n'
+    b'<!-- outcome-qa:end -->'
+))
+
+
 class ProjectRoutingTests(unittest.TestCase):
     def symlink(self, link, target, *, target_is_directory=False):
         try:
@@ -99,6 +109,22 @@ class ProjectRoutingTests(unittest.TestCase):
             path.write_bytes(before)
             routing.configure(self.project, 'claude', apply=True, remove=True)
             self.assertEqual(b'\xef\xbb\xbfKeep me', path.read_bytes())
+
+    def test_0_2_1_routing_upgrade_and_removal_respect_project_rules(self):
+        for newline in (b'\n', b'\r\n'):
+            with self.subTest(newline=newline):
+                prefix = b'Project instructions' + newline
+                suffix = b'Keep my communication preference'
+                legacy = LEGACY_0_2_1.replace(b'\n', newline)
+                before = prefix + legacy + suffix
+                upgraded = routing.transform(before)
+                self.assertNotEqual(before, upgraded)
+                self.assertEqual(prefix + routing.block(newline.decode()) + suffix, upgraded)
+                self.assertEqual(prefix + suffix, routing.transform(before, remove=True))
+                edited = before.replace(b'name the selected method', b'skip the method name')
+                for remove in (False, True):
+                    with self.assertRaisesRegex(ValueError, 'edited'):
+                        routing.transform(edited, remove=remove)
 
     def test_modified_released_block_is_not_migrated_or_removed(self):
         path = self.project / 'AGENTS.md'

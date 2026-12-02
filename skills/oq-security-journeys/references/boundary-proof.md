@@ -1,5 +1,7 @@
 # A minimal security proof inside a QA journey
 
+When the product changes an existing permission, identify the entitlement being withdrawn and a separate entitlement that should survive. Use the same synthetic actor and supported read paths from the agreed fixture or policy test. Return both outcomes to the acceptance owner. A successful denial alone cannot settle whether the person can still do their legitimate work.
+
 ## Four observations that work together
 
 1. **Valid baseline:** the legitimate operation works on a known synthetic fixture with the relevant input, actor, origin and destination.

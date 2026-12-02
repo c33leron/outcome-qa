@@ -21,6 +21,7 @@ from strict_json import load as load_json, identifier, terminal
 from strict_json import unique_object as _unique_object, reject_constant as _reject_constant
 
 
+_NO_PLAN = object()
 STATUSES = {"PASS", "FAIL", "BLOCKED", "INCONCLUSIVE", "NOT_RUN"}
 CLEANUP = {"not_needed", "verified", "pending", "failed"}
 EXIT_CODES = {"PASS": 0, "FAIL": 1, "INCOMPLETE": 2, "FAIL_WITH_GAPS": 2, "INVALID": 3}
@@ -59,6 +60,51 @@ def _string_list(value: Any, name: str, issues: list[str], *, unique: bool = Fal
         issues.append(f"{name}: duplicate entries")
         return False
     return True
+
+
+def _required_ids(value: Any, name: str, issues: list[str]) -> list[str]:
+    if not _string_list(value, name, issues, unique=True):
+        return []
+    if not value or any(not identifier(item) for item in value):
+        issues.append(f"{name}: expected nonempty, control-free identifiers")
+        return []
+    return value
+
+
+def _plan_contract(plan: Any, report: dict[str, Any], issues: list[str]) -> tuple[list[str], dict[str, dict]]:
+    """Bind the independently supplied inventory and optional criteria to this run."""
+    fields = {"version", "run_id", "target", "required_check_ids"}
+    if not _object(plan, "plan", fields, {"criteria"}, issues):
+        return [], {}
+    if type(plan.get("version")) is not int or plan["version"] != 1:
+        issues.append("plan.version: expected integer 1")
+    if not identifier(plan.get("run_id")):
+        issues.append("plan.run_id: invalid identifier")
+    elif plan["run_id"] != report.get("run_id"):
+        issues.append("plan.run_id: does not match report")
+    target = plan.get("target")
+    if _object(target, "plan.target", {"environment", "build", "actor"}, set(), issues):
+        _text_fields(target, "plan.target", {"environment", "actor"}, issues)
+        if target.get("build") is not None and not _nonblank(target["build"]):
+            issues.append("plan.target.build: expected a nonblank string or null")
+        actual = report.get("target")
+        if isinstance(actual, dict):
+            for field in ("environment", "build", "actor"):
+                if target.get(field) != actual.get(field):
+                    issues.append(f"plan.target.{field}: does not match report")
+    ids = _required_ids(plan.get("required_check_ids"), "plan.required_check_ids", issues)
+    if "criteria" not in plan:
+        return ids, {}
+    criteria = plan["criteria"]
+    if not _object(criteria, "plan.criteria", set(ids), set(), issues):
+        return ids, {}
+    rules = {}
+    for cid, rule in criteria.items():
+        name = f"plan.criteria[{cid!r}]"
+        if _object(rule, name, {"expectation", "basis"}, set(), issues):
+            _text_fields(rule, name, {"expectation", "basis"}, issues)
+            rules[cid] = rule
+    return ids, rules
 
 
 def _artifact_parts(path: Any) -> list[str]:
@@ -118,7 +164,7 @@ def _digest_artifact(base: Path, parts: list[str]) -> str:
             os.close(directory_fd)
 
 
-def validate_report(data: Any, base_dir: Path) -> dict[str, Any]:
+def validate_report(data: Any, base_dir: Path, *, plan: Any = _NO_PLAN) -> dict[str, Any]:
     """Return a conservative summary. No files are created or changed."""
     issues: list[str] = []
     warnings: list[str] = []
@@ -169,19 +215,18 @@ def validate_report(data: Any, base_dir: Path) -> dict[str, Any]:
             elif not _nonblank(target["build"]):
                 issues.append("target.build: expected a nonblank string or null")
     scope = data.get("scope")
-    required_ids = None
+    required_ids = []
     if _object(scope, "scope", {"goal", "basis", "exclusions"}, {"required_check_ids"}, issues):
         _text_fields(scope, "scope", {"goal", "basis"}, issues)
         _string_list(scope.get("exclusions"), "scope.exclusions", issues)
         if "required_check_ids" in scope:
-            value = scope["required_check_ids"]
-            if _string_list(value, "scope.required_check_ids", issues, unique=True):
-                if not value or any(not identifier(x) for x in value):
-                    issues.append("scope.required_check_ids: expected nonempty, control-free identifiers")
-                else:
-                    required_ids = value
-        else:
+            required_ids = _required_ids(scope["required_check_ids"], "scope.required_check_ids", issues)
+        elif plan is _NO_PLAN:
             warnings.append("No required-check inventory supplied; completeness covers declared checks only, not all requirements")
+    frozen_criteria = {}
+    if plan is not _NO_PLAN:
+        planned_ids, frozen_criteria = _plan_contract(plan, data, issues)
+        required_ids = [*required_ids, *planned_ids]
 
     artifacts = data.get("artifacts")
     artifact_ids: set[str] = set()
@@ -232,6 +277,10 @@ def validate_report(data: Any, base_dir: Path) -> dict[str, Any]:
             if cid in check_ids:
                 issues.append(f"{name}.id: duplicate check ID")
             check_ids.add(cid)
+            if cid in frozen_criteria:
+                for field in ("expectation", "basis"):
+                    if check.get(field) != frozen_criteria[cid].get(field):
+                        issues.append(f"Check {cid!r}: {field} does not match the frozen plan")
         status_value = check.get("status")
         if not isinstance(status_value, str) or status_value not in STATUSES:
             issues.append(f"{name}.status: invalid status")
@@ -257,10 +306,9 @@ def validate_report(data: Any, base_dir: Path) -> dict[str, Any]:
             if not isinstance(value, str) or value not in {"single_observation", "replayed", "not_applicable"}:
                 issues.append(f"{name}.reproducibility: invalid value")
 
-    if required_ids is not None:
-        for cid in required_ids:
-            if cid not in check_ids:
-                gaps.append(f"Required check {cid}: missing from report")
+    for cid in dict.fromkeys(required_ids):
+        if cid not in check_ids:
+            gaps.append(f"Required check {cid}: missing from report")
 
     cleanup = data.get("cleanup")
     if _object(cleanup, "cleanup", {"status", "notes"}, set(), issues):
@@ -273,14 +321,22 @@ def validate_report(data: Any, base_dir: Path) -> dict[str, Any]:
     return finish()
 
 
-def check_file(path: Path) -> dict[str, Any]:
+def check_file(path: Path, *, plan_path: Path | None = None) -> dict[str, Any]:
     try:
         data = load_json(path)
     except (OSError, ValueError, UnicodeError, RecursionError) as error:
         result = validate_report(None, path.parent)
         result["issues"] = [f"Report could not be read as strict UTF-8 JSON ({type(error).__name__})"]
         return result
-    return validate_report(data, path.parent)
+    if plan_path is None:
+        return validate_report(data, path.parent)
+    try:
+        plan = load_json(plan_path)
+    except (OSError, ValueError, UnicodeError, RecursionError) as error:
+        result = validate_report(data, path.parent, plan=None)
+        result["issues"].append(f"Plan could not be read as strict UTF-8 JSON ({type(error).__name__})")
+        return result
+    return validate_report(data, path.parent, plan=plan)
 
 
 class _Parser(argparse.ArgumentParser):
@@ -297,9 +353,10 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True, parser_class=_Parser)
     check = commands.add_parser("check", help="Read-only validation of a v1 report and its referenced artifacts")
     check.add_argument("path", type=Path)
+    check.add_argument("--plan", type=Path, help="Compare this run with a separate pre-run v1 check inventory")
     check.add_argument("--format", choices=("json", "text"), default="text")
     args = parser.parse_args(argv)
-    result = check_file(args.path)
+    result = check_file(args.path, plan_path=args.plan)
     if args.format == "json":
         print(json.dumps(result, ensure_ascii=True, indent=2))
     else:

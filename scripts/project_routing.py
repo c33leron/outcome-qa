@@ -28,10 +28,14 @@ LEGACY_0_1_0_LINES = (
     '- oq-security-journeys: scoped feature security and access/data/action controls.',
     'Load only relevant methods; preserve task scope and host permissions. Missing tools are not executed checks.',
 )
-LINES = LEGACY_0_1_0_LINES + (
+LEGACY_0_2_1_LINES = LEGACY_0_1_0_LINES + (
     'Read the exact entrypoint from the current host skill catalogue; never guess a marketplace, cache path or version. '
     'If stale, rediscover the selected method once; if unavailable, state the gap rather than claim it was loaded.',
     'After loading, name the selected method and purpose once before QA actions, unless the requested output format forbids it. '
+    'Give execution workers the verified path or loaded instructions; give context-only reviewers excerpts, not file-reading duties.',
+)
+LINES = LEGACY_0_2_1_LINES[:-1] + (
+    "Follow the loaded method's startup reference for progress updates in the user's preferred style. "
     'Give execution workers the verified path or loaded instructions; give context-only reviewers excerpts, not file-reading duties.',
 )
 
@@ -46,8 +50,8 @@ def _is_link(path):
             bool(getattr(info, 'st_file_attributes', 0) & 0x400))
 
 
-def block(newline='\n'):
-    return (newline.join((START, *LINES, END)) + newline + newline).encode('utf-8')
+def block(newline='\n', lines=LINES):
+    return (newline.join((START, *lines, END)) + newline + newline).encode('utf-8')
 
 
 def _is_filesystem_root(path):
@@ -109,8 +113,8 @@ def transform(data, remove=False):
     after_start = data[begin+len(start):]
     newline = '\r\n' if after_start.startswith(b'\r\n') else '\n'
     current = block(newline)
-    legacy = (newline.join((START, *LEGACY_0_1_0_LINES, END)) + newline + newline).encode('utf-8')
-    expected = next((candidate for candidate in (current, legacy)
+    known = (current, block(newline, LEGACY_0_2_1_LINES), block(newline, LEGACY_0_1_0_LINES))
+    expected = next((candidate for candidate in known
                      if data[begin:begin+len(candidate)] == candidate), None)
     if expected is None:
         raise ValueError('Managed routing block was edited; preserve and reconcile it manually')

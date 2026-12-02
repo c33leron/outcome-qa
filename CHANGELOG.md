@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-02
+
+- The optional first-use executor starts at the ordinary UI entry with a goal and an assigned role. It returns the first choice, observed obstacles and verified result. It discloses route hints so a guided walkthrough is recognizable. Codex can install this executor separately alongside existing reviewers.
+- Broad acceptance tracks the original user journeys and relevant risks across delegation, interruptions and changed requirements. The lead assigns material permission and consent decisions to Security Journeys and generated-content decisions to AI Quality.
+- The full plugin's report checker accepts a separate pre-run plan. It detects omitted checks and changes to a pinned expectation or basis, and preserves known failures alongside missing coverage.
+- The first progress update respects a preference for concrete, plain-language updates. Existing compatible project routing blocks can be upgraded through the routing helper.
+
 ## 0.1.2 — 2026-11-27
 
 - All seven methods share an early review of requirements and linked decisions. When a material gap remains, ask a concrete question and keep the affected verdict open while independent checks continue.

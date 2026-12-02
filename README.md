@@ -10,6 +10,8 @@ Use it for **web apps, APIs, integrations, automated tests, AI features, and sec
 
 [Quickstart](#quickstart) · [What it does](#how-it-works) · [See the demo](docs/DEMO.md)
 
+For broad acceptance, the lead records the intended user journeys before testing. The person who receives a result starts from their usual entry point. The lead reconciles delegated observations, affected neighbors and unresolved checks before handing off. A full-plugin installation can check a structured report against its separate [pre-run inventory](skills/oq-explore/references/scope-and-coverage.md).
+
 ## Quickstart
 
 Run this from the project you want to test:
@@ -64,6 +66,6 @@ In the [recorded booking demo](docs/DEMO.md), the same browser journey left **tw
 | Verify a fix against the original failure | `oq-retest` |
 | Test access, sessions, inputs, and AI action boundaries | `oq-security-journeys` |
 
-For an open-ended test, Explore leads and brings in other methods when the evidence calls for them. Optional plugin reviewers can challenge a finding or a test without rerunning the product. The host supplies the model, tools, and permissions; the kit doesn't start a background service or bundle a browser. The one-command install copies only the skills, not the tests, labs, or evaluation fixtures.
+For an open-ended test, Explore leads and brings in other methods when the evidence calls for them. An optional [first-use executor](docs/CODEX.md#check-whether-a-new-user-can-find-the-result) walks an unfamiliar interface from the ordinary entry in a fresh context. Other workers can apply the security or AI quality method when a release depends on a permission or a generated result. The two reviewers challenge supplied findings or tests. The host supplies the model, tools, and permissions; the kit doesn't start a background service or bundle a browser. The one-command install copies only the skills, not the tests, labs, or evaluation fixtures.
 
 [Verification](docs/VERIFICATION.md) · [Support](SUPPORT.md) · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

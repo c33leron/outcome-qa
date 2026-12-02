@@ -1,5 +1,7 @@
 # Equivalent retests
 
+For a fix delivered during a larger acceptance, return the replay and its closest affected neighbor to their original outcome IDs. Keep outstanding acceptance items visible when the defect itself is fixed.
+
 Compare conditions for causal relevance, not superficial equality.
 
 | Dimension | Preserve when relevant | Legitimate difference | Invalid shortcut |

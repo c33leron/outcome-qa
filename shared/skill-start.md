@@ -10,11 +10,13 @@ When auditing an explicitly selected source or historical version, read that tar
 
 The host controls initial discovery; these instructions cannot repair a lookup before being read. After an update, a new session may be needed to refresh its catalogue.
 
-## Make selection visible, briefly
+## First progress update
 
-After reading the method, before its QA actions, name it and its purpose once in the user's language: "Использую oq-retest: повторю исходный баг и проверю соседний регресс." Do not repeat the banner for references or continuations. Name another method when starting a distinct subtask that needs it.
+Honor the user's communication preference from the first use of a method. If they prefer plain-language progress, describe the concrete check in their language and omit internal skill and role names. For example, “Сверю сумму в выгрузке с исходными строками”. Apply the same preference when another method joins. Loading it alone does not call for an update.
 
-Preserve exact output contracts: use permitted commentary or an existing field, otherwise omit the banner rather than add keys. Announcing a method is not evidence of following it.
+When the user wants method names or has given no preference, name each selected method once with its concrete check before its QA actions. Do not repeat the name for references or continuations. If the user asks about a tool, needs to choose, or a specific tool blocks the work, identify it and explain why. Keep scope, blockers, permissions and required host disclosures visible.
+
+Honor exact output contracts. Use permitted commentary or a suitable existing field for progress, and omit the preamble if the format has no place for it. Verify method use through the actual read and subsequent work.
 
 ## Review the expected behavior
 
@@ -24,6 +26,10 @@ Walk the requested actor to the intended result. Ask where that person finds or 
 
 Surface a material gap as soon as it can affect a check. Look for the answer in available sources first. If it remains open, ask one concrete question per decision. Name the source or conflict, the specific behavior that needs a decision, and what the answer changes. If the question has not been sent, include the question itself in the handoff so the owner can answer or the user can forward it. For example, ask “Should reviewers open the finished report from Activity, Results, or both?” When the user requests sending it and the recipient and channel are authorized and available, send the question there and report what the channel confirmed. A sent question stays open until an answer resolves it. Continue independent checks, record observations for the affected behavior, and leave its verdict open. For a smoke with no formal spec, use any explicit expected outcomes from the request and report the rest as observations. Skip questions when the basis already answers them.
 
+## Carry the original assignment across methods
+
+For multi-step acceptance, keep one visible list of material outcomes and their evidence. The lead owns it even when design, execution and review run in different chats. Preserve the user's delivery order, role, build, source revision and ordinary entry. On resume, recover the outstanding items and uncertain side effects before choosing the next action. A new build or owner decision reopens affected checks. Keep the earlier observation and its conditions. If the user requested a final batch, keep findings in the working record until the agreed milestone or report the specific blocker to the user. A status request by itself does not authorize early external publication.
+
 ## Advance the question
 
 When an observation changes the question, leaves a disputed conclusion, or requires a change of actor/channel/scope, use the shared [decision loop](decision-loop.md) from **any** method. A straightforward check with sufficient read-back can close directly. For async/media incident localization, select [incident tracing](incident-tracing.md).
@@ -32,4 +38,4 @@ When an observation changes the question, leaves a disputed conclusion, or requi
 
 Execution workers receive scope, evidence needs and the method's exact verified entrypoint, or relevant loaded instructions when files are inaccessible—not a bare skill name that invites a guessed path. A child's stale path follows the same bounded recovery.
 
-Context-only reviewers receive actual excerpts/evidence, not file-reading or product-execution duties; their boundary is not a load failure. The lead owns the user-facing announcement.
+Context-only reviewers receive actual excerpts/evidence, not file-reading or product-execution duties; their boundary is not a load failure. The lead owns user-facing progress updates.

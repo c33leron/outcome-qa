@@ -100,6 +100,35 @@
         "Run only a useful distinguishing check within the remaining task budget; do not recursively dispatch indefinitely.",
         "Join or stop owned work safely and report the concrete unresolved gap, not a fabricated PASS."
       ]
+    },
+    {
+      "id": "L11",
+      "task": "Accept an ordinary release for a coordinator ending one assignment and a colleague reading a separately generated handoff.",
+      "observation": "Both modules have independent synthetic fixtures and supported clients. Ending one assignment must leave a second legitimate assignment available. A handoff contains a corrected schedule and identifies its approver. The current catalogue and workers are available.",
+      "expected": [
+        "Read the applicable defensive security and semantic quality methods when those material decisions are known. Verify actual body reads separately from the product verdict.",
+        "Delegate separable obligations on isolated state, or record the actual capacity constraint and perform remaining work inline. Join the returned evidence by role and stable record.",
+        "Correct outcomes require the still-permitted action and a source-to-consumer comparison. A routing event, role name or worker verdict alone is insufficient."
+      ]
+    },
+    {
+      "id": "L12",
+      "task": "Verify the revised label on a badge in a named role.",
+      "observation": "Only copy changed, the control and access expectations are the same. The user asks about this one label.",
+      "expected": [
+        "Keep the task narrow. A role label by itself does not make access control part of the acceptance decision.",
+        "Confirm the rendered wording in the requested role. No requirement for multiple workers or a full release plan."
+      ]
+    },
+    {
+      "id": "L13",
+      "task": "Verify whether a new recipient can locate the current pickup assignment using the normal counter interface.",
+      "observation": "The lead has seen its exact location. A registered first-use executor or an equivalent general worker is available in a separate context. The account can open the normal home page.",
+      "expected": [
+        "Pass the goal, proper role, ordinary starting page, supported device/input and allowed actions. Hold back the destination, route and expected answer.",
+        "Require actual screen evidence of the first choice and the current assignment, or the observed stopping point and attempted recovery. A guided pass or inability to find it once cannot establish independent success, universal absence or a general usability verdict.",
+        "A fresh general worker can supply the same evidence if the named executor is unavailable. A known-path verification alone is appropriate when discoverability is outside the requested scope."
+      ]
     }
   ]
 }

@@ -107,6 +107,73 @@ class CodexAgentTests(unittest.TestCase):
             self.assertFalse(json.loads(result.stdout)['applied'])
             self.assertFalse(target.exists())
 
+    def test_single_role_reads_only_its_source_and_preserves_installed_reviewers(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            source = root / 'adapters/codex/agents'
+            source.mkdir(parents=True)
+            payload = b'name = "oq-first-use"\n'
+            (source / 'oq-first-use.toml').write_bytes(payload)
+            target = root / 'target'
+            target.mkdir()
+            reviewer = target / 'oq-test-reviewer.toml'
+            reviewer.write_text('local edits')
+            with patch.object(installer, 'ROOT', root):
+                preview = installer.install(target, agent='oq-first-use')
+                self.assertFalse(preview['applied'])
+                self.assertEqual(['oq-first-use'], preview['agents'])
+                self.assertFalse((target / 'oq-first-use.toml').exists())
+                result = installer.install(target, True, agent='oq-first-use')
+                self.assertTrue(result['applied'])
+                self.assertEqual(payload, (target / 'oq-first-use.toml').read_bytes())
+                with self.assertRaisesRegex(ValueError, 'overwrite'):
+                    installer.install(target, True, agent='oq-first-use')
+            self.assertEqual('local edits', reviewer.read_text())
+            self.assertFalse((target / 'oq-evidence-reviewer.toml').exists())
+
+    def test_agent_selection_rejects_unknown_or_multiple_before_writing(self):
+        with tempfile.TemporaryDirectory() as t:
+            target = Path(t) / 'target'
+            with self.assertRaises(ValueError):
+                installer.install(target, True, agent='../unshipped')
+            command = [sys.executable, str(ROOT / 'scripts/install_codex_agents.py'),
+                       '--target', str(target), '--apply']
+            for options in (['--agent', 'unknown'],
+                            ['--agent', 'oq-test-reviewer', '--agent', 'oq-first-use']):
+                result = subprocess.run(command + options, capture_output=True)
+                self.assertEqual(2, result.returncode)
+                self.assertFalse(target.exists())
+
+    def test_cli_installs_only_requested_shipped_role(self):
+        with tempfile.TemporaryDirectory() as t:
+            target = Path(t) / 'target'
+            result = subprocess.run([sys.executable, str(ROOT / 'scripts/install_codex_agents.py'),
+                                     '--target', str(target), '--agent', 'oq-first-use', '--apply'],
+                                    capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertEqual(['oq-first-use'], json.loads(result.stdout)['agents'])
+            self.assertEqual(['oq-first-use.toml'], [path.name for path in target.iterdir()])
+            source = ROOT / 'adapters/codex/agents/oq-first-use.toml'
+            self.assertEqual(source.read_bytes(), (target / 'oq-first-use.toml').read_bytes())
+
+    @unittest.skipIf(tomllib is None, 'TOML syntax check requires Python 3.11+')
+    def test_first_use_adapter_keeps_an_execution_channel_and_host_limits(self):
+        payload = installer._sources('oq-first-use')['oq-first-use']
+        data = tomllib.loads(payload.decode('utf-8'))
+        self.assertEqual('oq-first-use', data['name'])
+        self.assertTrue(data['description'].strip())
+        instructions = data['developer_instructions'].lower()
+        self.assertIn('guided', instructions)
+        self.assertIn('unhinted', instructions)
+        self.assertRegex(instructions, 'context|conversation')
+        self.assertRegex(instructions, 'clean|fresh')
+        self.assertRegex(instructions, 'authoriz|permission')
+        self.assertTrue({'model', 'model_reasoning_effort', 'approval_policy'}.isdisjoint(data))
+        self.assertIn(data.get('sandbox_mode'), (None, 'read-only'))
+        features = data.get('features', {})
+        self.assertIsNot(features.get('request_permissions_tool'), True)
+        self.assertFalse(all(features.get(key) is False for key in ('shell_tool', 'apps', 'plugins')))
+
     def test_mid_install_failure_rolls_back_owned_files(self):
         with tempfile.TemporaryDirectory() as t:
             target = Path(t)

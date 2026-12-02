@@ -31,6 +31,34 @@ python3 <resolved-helper-path> check <authorized-run-report.json> --format json
 
 For a known set of required checks, `scope.required_check_ids` can declare their IDs. A missing required check remains a gap instead of disappearing from the total. This is only a declaration: the helper cannot discover omitted requirements, certify the chosen checks or establish the truth of their observations. Without an explicit inventory, the result covers only the reported checks.
 
+For a multi-step acceptance run with an authorized saved plan, keep the pre-run inventory in a separate file. Freeze the required checks and their acceptance criteria before execution. Example v1 plan:
+
+```json
+{
+  "version": 1,
+  "run_id": "dispatch-acceptance-17",
+  "target": {"environment": "staging", "build": "release-17", "actor": "dispatch-editor"},
+  "required_check_ids": ["find-from-board", "phone-publish", "fresh-reader-view"],
+  "criteria": {
+    "find-from-board": {"expectation": "The editor finds the dispatch from the board.", "basis": "Editor journey AC-1"},
+    "phone-publish": {"expectation": "A phone editor can publish a revision.", "basis": "Supported device AC-2"},
+    "fresh-reader-view": {"expectation": "A reader opening the dispatch sees the saved title.", "basis": "Publication AC-3"}
+  }
+}
+```
+
+Attach the observations to these IDs in the run report. From the full plugin root, compare against the original inventory:
+
+```sh
+python3 scripts/qa_result.py check run.json --plan pre-run-plan.json --format json
+```
+
+The run ID, environment, actor and build must match exactly. Set the build to JSON `null` in both files when unknown. The plan still applies and the output warns that build attribution is unverified. A known/unknown build pair, conflicting targets and malformed plans yield `INVALID`.
+
+The preferred `criteria` map covers exactly the required IDs. Carry its expectation and basis strings verbatim into the corresponding checks. Changing a saved-result expectation into a check for a success message under the same ID yields `INVALID`; the summary still lists other reported failures. An ID-only plan counts missing checks but cannot detect a rewritten expectation. With either plan, required IDs declared separately in the report also count. Dropping `phone-publish` yields `INCOMPLETE`, or `FAIL_WITH_GAPS` alongside a recorded failure.
+
+Keep the preserved original and document the reason for each approved new revision. The helper trusts the plan supplied at comparison time. It cannot establish when it was written, detect a risk omitted in both files, or tell whether a direct URL proves discoverability. Read the underlying observations for substantive acceptance.
+
 Check that the helper and schema actually exist before using them. A standalone skill installation or a pasted playbook may not include either; continue with a clear conversational coverage record rather than claiming helper verification or installing a new framework automatically. Missing Python blocks the helper, not independent QA work.
 
 ## Optional state-transition checker

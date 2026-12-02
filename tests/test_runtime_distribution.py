@@ -44,6 +44,13 @@ class RuntimeDistributionTests(unittest.TestCase):
     def files(self, directory):
         return {p.relative_to(directory).as_posix() for p in directory.rglob('*') if p.is_file()}
 
+    def test_each_host_receives_its_first_use_executor(self):
+        payloads = builder.prepare()
+        for name in ('agents/qa-first-use.md', 'adapters/codex/agents/oq-first-use.toml'):
+            with self.subTest(path=name):
+                self.assertIn(name, payloads)
+                self.assertEqual((self.source / name).read_bytes(), payloads[name])
+
     def test_directory_has_exact_runtime_bytes_and_no_development_files(self):
         out = self.base / 'plugin'
         result = builder.build_directory(out)

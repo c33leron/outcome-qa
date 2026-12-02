@@ -1,5 +1,7 @@
 # Build controls that test the claimed property
 
+When a reviewer finds an accepted corrupt case, pass the smallest paired inputs to the executor. Preserve them through the fix and rerun them through the same public checker entry. A reviewer reading an assertion and a checker rejecting the intended wrong result answer different questions. Keep human approval, machine verdict and unavailable evaluation separate.
+
 Choose only relevant rows. A large set of easy corruptions can conceal a missing important one.
 
 | Claimed property | Healthy control | Corrupt control | False confidence trap |

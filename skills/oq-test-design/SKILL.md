@@ -6,7 +6,7 @@ license: "MIT; see LICENSE.txt for copyright and upstream notices."
 
 # Design checks somebody can actually execute
 
-After loading, name this method and purpose once before QA actions; follow [startup](references/_shared/skill-start.md) to verify discovery and review requirements.
+Follow [startup](references/_shared/skill-start.md) for discovery, the first progress update and requirements review.
 
 Turn the product promise into a small, useful set of planned checks. Establish expected outcomes before execution; a runnable environment is optional. Match the requested format and [report clearly](references/_shared/voice.md).
 

@@ -76,7 +76,7 @@ codex plugin marketplace add . --json
 codex plugin add outcome-qa@outcome-qa-releases --json
 ```
 
-See [Codex integration](CODEX.md) for discovery and the separately enabled reviewer roles.
+See [Codex integration](CODEX.md) for discovery and the separately enabled agent roles.
 
 **Claude Code**
 
@@ -116,5 +116,7 @@ Use `py -3` instead of `python3` on Windows. Attach or paste the Markdown into y
 Start a fresh agent session in your project and give it a test objective, the requirements, and the environment it may use. For example:
 
 > Test the profile editor on staging. Start with a normal edit, then try correcting the input, submitting twice, and reloading. Verify what persisted and what should stay unchanged.
+
+You can ask for plain-language progress from the first check, with skill and role names kept out of updates.
 
 If the host does not select a skill automatically, ask it to use `oq-explore` explicitly. See [verification](VERIFICATION.md) for tested installation paths and [support](../SUPPORT.md) for troubleshooting.

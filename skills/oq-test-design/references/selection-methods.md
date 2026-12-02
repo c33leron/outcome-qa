@@ -1,5 +1,7 @@
 # Select checks from the rule, not a case quota
 
+Give material journeys stable IDs that an executor can carry forward with the expected role, normal entry, remaining decisions and finishing observation. When the requested deliverable is design, leave these rows marked as planned.
+
 Read only the applicable sections. These methods produce a proposed test set; they do not execute it or establish product correctness.
 
 ## Technique names and their use here

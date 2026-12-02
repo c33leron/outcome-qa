@@ -375,6 +375,119 @@ class ReportTests(unittest.TestCase):
                 self.assertIn("does not independently verify", output["assurance"])
                 self.assertEqual(result.stderr, "")
 
+    def plan(self, *ids):
+        return {
+            "version": 1, "run_id": self.report["run_id"],
+            "target": self.report["target"].copy(), "required_check_ids": list(ids),
+        }
+
+    def check_with_plan(self, plan):
+        path = self.root / "plan.json"
+        path.write_text(json.dumps(plan), encoding="utf-8")
+        return qa_result.check_file(self.write_report(), plan_path=path)
+
+    def test_plan_cli_preserves_missing_check_despite_narrower_report(self):
+        self.report["scope"]["required_check_ids"] = ["C1"]
+        run_path = self.write_report()
+        plan_path = self.root / "plan.json"
+        plan_path.write_text(json.dumps(self.plan("C1", "phone-edit")), encoding="utf-8")
+        args = [sys.executable, str(SCRIPT), "check", str(run_path), "--format", "json"]
+        plain = subprocess.run(args, capture_output=True, text=True)
+        frozen = subprocess.run(args + ["--plan", str(plan_path)], capture_output=True, text=True)
+        self.assertEqual(0, plain.returncode, plain.stderr)
+        self.assertEqual(2, frozen.returncode, frozen.stderr)
+        result = json.loads(frozen.stdout)
+        self.assert_verdict(result, "INCOMPLETE", 2)
+        self.assertTrue(any("phone-edit" in gap for gap in result["gaps"]))
+
+    def test_external_plan_supplements_report_inventory_without_dropping_failures(self):
+        self.assert_verdict(self.check_with_plan(self.plan("C1")), "PASS", 0)
+        self.report["checks"][0]["status"] = "FAIL"
+        self.report["scope"]["required_check_ids"] = ["C1", "neighbor", "shared"]
+        result = self.check_with_plan(self.plan("C1", "reader", "shared"))
+        self.assert_verdict(result, "FAIL_WITH_GAPS", 2)
+        self.assertEqual(["C1"], result["product_failures"])
+        self.assertEqual(3, len(result["gaps"]))
+        for name in ("reader", "neighbor", "shared"):
+            self.assertTrue(any(name in gap for gap in result["gaps"]))
+
+    def test_external_plan_binds_run_actor_environment_and_build(self):
+        for field in ("run_id", "environment", "actor", "build"):
+            with self.subTest(field=field):
+                plan = self.plan("C1")
+                where = plan if field == "run_id" else plan["target"]
+                where[field] = "some-other-scope"
+                result = self.check_with_plan(plan)
+                self.assert_verdict(result, "INVALID", 3)
+                self.assertTrue(any(field in issue for issue in result["issues"]))
+    def test_unknown_build_keeps_plan_and_unverified_attribution(self):
+        for reported, planned in ((None, "fixture-v1"), ("fixture-v1", None)):
+            with self.subTest(reported=reported, planned=planned):
+                self.report["target"]["build"] = reported
+                plan = self.plan("C1")
+                plan["target"]["build"] = planned
+                self.assert_verdict(self.check_with_plan(plan), "INVALID", 3)
+        self.report["target"]["build"] = None
+        self.assert_verdict(self.validate(), "PASS", 0)
+        result = self.check_with_plan(self.plan("C1"))
+        self.assert_verdict(result, "PASS", 0)
+        self.assertTrue(any("unverified" in warning for warning in result["warnings"]))
+        self.assert_verdict(self.check_with_plan(self.plan("C1", "phone")), "INCOMPLETE", 2)
+
+    def test_plan_criteria_bind_exact_expectation_and_basis_even_if_id_is_unchanged(self):
+        check = self.report["checks"][0]
+        plan = self.plan("C1")
+        plan["criteria"] = {"C1": {field: check[field] for field in ("expectation", "basis")}}
+        self.assert_verdict(self.check_with_plan(plan), "PASS", 0)
+        for field, weaker in (("expectation", "A confirmation is visible"), ("basis", "Unreviewed assumption")):
+            with self.subTest(field=field):
+                check[field] = weaker
+                self.assert_verdict(self.check_with_plan(self.plan("C1")), "PASS", 0)
+                result = self.check_with_plan(plan)
+                self.assert_verdict(result, "INVALID", 3)
+                self.assertTrue(any("C1" in issue and field in issue for issue in result["issues"]))
+                check[field] = plan["criteria"]["C1"][field]
+        self.report["checks"].append(dict(check, id="other-outcome", status="FAIL"))
+        check["expectation"] = "The button exists"
+        result = self.check_with_plan(plan)
+        self.assert_verdict(result, "INVALID", 3)
+        self.assertEqual(["other-outcome"], result["product_failures"])
+
+    def test_plan_criteria_must_cover_exact_inventory_with_well_formed_rules(self):
+        rule = {"expectation": "Required behavior", "basis": "AC-7"}
+        for criteria in ({}, None, [], {"C1": rule, "typo": rule},
+                         {"C1": {"expectation": "Missing basis"}},
+                         {"C1": dict(rule, extra="irrelevant")}, {"C1": dict(rule, basis=1)}):
+            with self.subTest(criteria=criteria):
+                result = self.check_with_plan({**self.plan("C1"), "criteria": criteria})
+                self.assert_verdict(result, "INVALID", 3)
+        check = self.report["checks"][0]
+        plan = self.plan("C1", "C2")
+        plan["criteria"] = {"C1": {field: check[field] for field in ("expectation", "basis")}, "C2": rule}
+        result = self.check_with_plan(plan)
+        self.assert_verdict(result, "INCOMPLETE", 2)
+        self.assertTrue(any("C2" in gap for gap in result["gaps"]))
+
+    def test_malformed_external_plan_does_not_erase_recorded_failure(self):
+        self.report["checks"][0]["status"] = "FAIL"
+        for patch in ({"version": True}, {"version": 1.0}, {"unexpected": True},
+                      {"required_check_ids": []}, {"required_check_ids": ["C1", "C1"]},
+                      {"required_check_ids": ["bad\n"]}, {"target": []}, {"run_id": []}):
+            with self.subTest(patch=patch):
+                result = self.check_with_plan({**self.plan("C1"), **patch})
+                self.assert_verdict(result, "INVALID", 3)
+                self.assertEqual(["C1"], result["product_failures"])
+        for data in (None, {}, []):
+            self.assert_verdict(self.check_with_plan(data), "INVALID", 3)
+        run_path = self.write_report()
+        plan_path = self.root / "broken.json"
+        for raw in (None, b"{}", b'{"version":1,"version":1}', b"\xff"):
+            if raw is not None:
+                plan_path.write_bytes(raw)
+            result = qa_result.check_file(run_path, plan_path=plan_path)
+            self.assert_verdict(result, "INVALID", 3)
+            self.assertEqual(["C1"], result["product_failures"])
+
     def test_cli_text_is_utf8_with_ascii_console_encoding(self):
         self.report['run_id'] = 'тест-проход-1'
         result = subprocess.run([sys.executable, '-B', str(SCRIPT), 'check', str(self.write_report())],

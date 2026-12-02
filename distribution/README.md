@@ -52,12 +52,13 @@ This is host-driven coordination, not a background orchestrator or new permissio
 ## What is in the kit
 
 - Seven focused skills with their own references and worked examples.
+- A first-use executor (`oq-first-use` in Codex, `qa-first-use` in Claude Code) takes the ordinary user entry and a goal in a fresh context, then reports what they could actually find and do. A general worker with a fresh context can also perform this walk.
 - Two optional reviewer definitions: evidence review and automated-test review. The lead supplies the relevant material; context-only reviewers do not independently execute the product.
 - Explicit Claude commands: `/outcome-qa:qa`, `/outcome-qa:qa-retest`, `/outcome-qa:qa-report`.
 - Local helpers for JSON state contracts, result-record consistency, standalone installation, project routing and complete playbook export.
 - Schemas, attribution and license notices.
 
-Your host supplies models and tools. Nothing starts a background service or automatically installs a browser. Hooks and native Codex reviewer installation are opt-in. The optional Claude SessionStart hook template requires a POSIX shell and `python3`; it is not needed for the main plugin. Installing a skill does not start a separate agent.
+Your host supplies models and tools. Nothing starts a background service or automatically installs a browser. Hooks and native Codex role installation are opt-in. The optional Claude SessionStart hook template requires a POSIX shell and `python3`; it is not needed for the main plugin. Installing a skill does not start a separate agent.
 
 ## Optional helpers
 

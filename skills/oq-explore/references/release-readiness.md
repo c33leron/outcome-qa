@@ -13,6 +13,14 @@ Use only when asked about release readiness, broad acceptance or a go/no-go reco
 
 Give one scoped recommendation: **ready for the tested scope**, **not ready because of named blockers**, or **insufficient evidence pending named checks**. A product owner may explicitly accept a known risk; report that decision separately from QA completion. Missing evidence does not become green because the release is urgent.
 
+## Reconcile two different decisions
+
+A product rule can be undecided while a separate user-visible promise has already failed. If the system says an item was saved but it disappears after reopening, retain that observation even when the allowed date or eligibility rule needs a product decision. Link the question to its own obligation. Do not silently move the demonstrated loss into a questions-only section when shortening a report.
+
+For a handoff outside the workspace, check evidence links and attachments from a recipient-accessible view when authorized. If a local artifact cannot be shared, mark it as local or supply an authorized portable attachment.
+
+Read back the handoff against the original plan after summaries, reviewer disagreements, timeouts or changes of build. Carry confirmed findings, unsettled decisions, missing checks and cleanup forward. For each missing critical observation, decide whether the authorized actor, fixture, time and channel are available now. If so, perform the check in this run and update its outcome before closing. If a user action is genuinely required, raise that dependency promptly and continue independent work. A completed run can contain a real defect. Acceptance of the feature requires the applicable conditions to hold. If the user chose a single final batch, verify that all doable work is finished before the external write. When a required actor or event remains inaccessible, report the remaining scope and what would resolve it.
+
 ## Useful metrics without invented denominators
 
 - **Coverage:** map selected obligations to evidence; show unavailable requirements and omitted support variants. A case count alone cannot express total product coverage.

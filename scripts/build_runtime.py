@@ -24,8 +24,9 @@ DEV_FILES = {'demo_app.py', 'boundary_lab.py', 'score_routing.py', 'package.py',
 ROOT_FILES = {'plugin.json', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md'}
 REQUIRED = ROOT_FILES | {'.claude-plugin/plugin.json', '.codex-plugin/plugin.json',
     'licenses/gstack-MIT.txt', 'schemas/run.schema.json', 'schemas/transition.schema.json',
-    'agents/qa-evidence-reviewer.md', 'agents/qa-test-reviewer.md',
-    'adapters/codex/agents/oq-evidence-reviewer.toml', 'adapters/codex/agents/oq-test-reviewer.toml',
+    'agents/qa-evidence-reviewer.md', 'agents/qa-first-use.md', 'agents/qa-test-reviewer.md',
+    'adapters/codex/agents/oq-evidence-reviewer.toml', 'adapters/codex/agents/oq-first-use.toml',
+    'adapters/codex/agents/oq-test-reviewer.toml',
     'commands/qa.md', 'commands/qa-retest.md', 'commands/qa-report.md',
     'adapters/claude/session_start.py', 'adapters/claude/hooks.optional.json'}
 REQUIRED |= {'scripts/' + name for name in OPERATIONS}

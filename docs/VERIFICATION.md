@@ -1,5 +1,12 @@
 # Verification record
 
+## 0.3.0 — first-use execution and acceptance coverage
+
+- A fresh Codex session selected the installed first-use executor for a recipient journey. In a synthetic Chromium comparison, a general worker and the named executor both found the confirmed result in the healthy case and both withheld unconfirmed details in the incomplete case. In a separate guided run the first-use worker disclosed the supplied route.
+- Two keyboard trials checked closing a dialog and returning focus to its opener. The named executor operated the UI and inspected the rendered result, distinguishing successful dismissal from an incorrect focus return.
+- The plan-aware report checker retained missing obligations, rejected a weakened expectation under the original ID, and kept confirmed failures visible alongside untested checks.
+- Local macOS checks covered package validation, shared reference synchronization and the full Python suite. The Windows-only NTFS junction checks are part of the CI matrix. The Claude adapter was checked in the distribution; the new role was exercised live in Codex.
+
 ## Method verification before 0.1.1 — 2026-11-15
 
 The following method checks used the private/local build label **0.1.3**. That label was never published on GitHub; the public successor to 0.1.0 is **0.1.1**. The same seven method bodies and references are carried into 0.1.1 without changes. These are local checks, not a claim of superiority. Tested on macOS with Python 3.14.6 and Codex CLI 0.164.0.

@@ -1,5 +1,7 @@
 # Classify a failing automated check
 
+Before consuming a scarce external event or time window, rehearse the driver on an owned fixture or recorded healthy sequence. Verify it accepts the real dialogue or event ordering, waits for the right cue and can observe the end result. A driver abort describes where the test stopped. Keep untouched product checks open.
+
 These are investigation outcomes, not labels to assign from an exception string alone.
 
 | Possibility | Discriminating observation | Useful next probe |

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Init-only Codex reviewer installation; dry-run unless --apply is explicit.
+"""Init-only Codex agent installation; dry-run unless --apply is explicit.
 
 Python 3.10+; no network, config edits, model overrides or third-party parser.
-This copies the two reviewed adapter files, not arbitrary TOML definitions.
+By default this installs the two context-only reviewers. Select one shipped
+adapter with --agent to install it independently.
 """
 import argparse
 import json
@@ -14,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 AGENTS = ('oq-evidence-reviewer', 'oq-test-reviewer')
+AVAILABLE_AGENTS = (*AGENTS, 'oq-first-use')
 
 
 def _is_link(path):
@@ -26,16 +28,19 @@ def _is_link(path):
             bool(getattr(info, 'st_file_attributes', 0) & 0x400))
 
 
-def _sources():
+def _sources(agent=None):
+    if agent is not None and agent not in AVAILABLE_AGENTS:
+        raise ValueError(f'Unknown agent: {agent}')
+    names = AGENTS if agent is None else (agent,)
     result = {}
     source_dir = ROOT / 'adapters' / 'codex' / 'agents'
     for directory in (ROOT / 'adapters', ROOT / 'adapters/codex', source_dir):
         if _is_link(directory):
             raise ValueError('Adapter source directories must not be symlinks.')
-    for name in AGENTS:
+    for name in names:
         path = source_dir / (name + '.toml')
         if _is_link(path) or not path.is_file():
-            raise ValueError(f'Missing or unsafe reviewer source: {name}')
+            raise ValueError(f'Missing or unsafe agent source: {name}')
         payload = path.read_bytes()
         text = payload.decode('utf-8')
         # Minimal identity guard for our shipped files, not a general TOML parser.
@@ -56,22 +61,24 @@ def _unchanged(path, expected, payload):
             and path.read_bytes() == payload and _fingerprint(path) == expected)
 
 
-def install(target: Path, apply: bool = False) -> dict:
+def install(target: Path, apply: bool = False, *, agent: str | None = None) -> dict:
     target = target.expanduser().absolute()
-    sources = _sources()
+    sources = _sources(agent)
     if _is_link(target) or (target.exists() and not target.is_dir()):
         raise ValueError('Target must be a real directory, not a file or symlink.')
-    collisions = [name for name in AGENTS
+    collisions = [name for name in sources
                   if (target / (name + '.toml')).exists()
                   or _is_link(target / (name + '.toml'))]
     if collisions:
-        raise ValueError('Refusing to overwrite existing reviewers: ' + ', '.join(collisions))
+        raise ValueError('Refusing to overwrite existing agents: ' + ', '.join(collisions))
     result = {
         'applied': False,
         'target': str(target),
-        'agents': list(AGENTS),
+        'agents': list(sources),
         'warnings': [
-            'These reviewers analyze context supplied by the parent; they do not open files or execute probes.',
+            ('The first-use executor operates the authorized user interface using the assigned role and fixture.'
+             if agent == 'oq-first-use' else
+             'These reviewers analyze context supplied by the parent; they do not open files or execute probes.'),
             'Feature restrictions are not a separate sandbox; parent permissions and traditional MCP configuration may inherit.',
             'No model setting is overridden. Start a fresh host session and verify actual agent discovery.',
             'Existing agents and global configuration are not changed.',
@@ -100,7 +107,7 @@ def install(target: Path, apply: bool = False) -> dict:
                 created.append((dest, payload, expected))
                 os.link(stage, dest)
                 if not _unchanged(dest, expected, payload):
-                    raise OSError(f'Installed reviewer read-back mismatch: {name}')
+                    raise OSError(f'Installed agent read-back mismatch: {name}')
             finally:
                 if stage is not None:
                     try:
@@ -111,7 +118,7 @@ def install(target: Path, apply: bool = False) -> dict:
                     except OSError:
                         retained_stages.append(stage)
             if retained_stages:
-                raise OSError('Reviewer staging changed or could not be removed safely')
+                raise OSError('Agent staging changed or could not be removed safely')
     except Exception as exc:
         remaining = list(retained_stages)
         for dest, payload, expected in reversed(created):
@@ -124,7 +131,7 @@ def install(target: Path, apply: bool = False) -> dict:
             except OSError:
                 remaining.append(dest)
         if remaining:
-            raise OSError('Reviewer installation failed; changed or uncertain files/staging retained at: '
+            raise OSError('Agent installation failed; changed or uncertain files/staging retained at: '
                           + ', '.join(str(path) for path in remaining) + '. Original error: ' + str(exc)) from exc
         raise
     result['applied'] = True
@@ -135,10 +142,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', type=Path, required=True,
                         help='Explicit Codex agents directory; personal or project-scoped')
-    parser.add_argument('--apply', action='store_true', help='Create the two new reviewer files')
+    parser.add_argument('--agent', choices=AVAILABLE_AGENTS, action='append',
+                        help='Select one adapter; the default installs the two context-only reviewers')
+    parser.add_argument('--apply', action='store_true', help='Create selected agent files')
     args = parser.parse_args()
+    if args.agent and len(args.agent) != 1:
+        parser.error('select only one --agent per installation')
     try:
-        print(json.dumps(install(args.target, args.apply), ensure_ascii=True, indent=2))
+        agent = args.agent[0] if args.agent else None
+        print(json.dumps(install(args.target, args.apply, agent=agent), ensure_ascii=True, indent=2))
         return 0
     except (ValueError, OSError) as exc:
         print(json.dumps({'error': str(exc)}), file=sys.stderr)
