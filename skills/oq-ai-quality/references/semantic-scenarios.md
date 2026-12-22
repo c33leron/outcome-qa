@@ -52,3 +52,9 @@ Use these synthetic utterances with a known context and a normal-language contro
 | “не всё — только первый пункт” | Narrowed scope in a follow-up | Apply the correction to the intended first item and retain unrelated items/constraints |
 
 Capture raw utterances, resolved references and resulting saved fields when execution is in scope. A polite paraphrase can be correct; a polished answer with changed facts is not. Designed dialogue rows remain unexecuted until the relevant product path actually runs.
+
+## Respond to the actual conversation
+
+Before scripting a dialogue, make one natural pass or inspect an authorized recording. Note the moments where the product waits for consent, asks for a detail, interrupts or changes the subject. Branch on the actual question, not a turn counter. If it asks “Shall I move it to Thursday at two?”, a person who wants the change confirms it. Missing that turn is not proof of a failed reschedule.
+
+Keep what the person said, what the system understood and what was finally committed separate. Check a correction without restating the whole script. For voice, listen to the actual audio around the pause and reply; a transcript alone cannot prove pace, overlap or audibility. Compare the terminal result after reopening. A mocked completion or isolated model call cannot close the live journey.

@@ -17,7 +17,7 @@ With Node.js 22.20+ and Git installed, open a terminal in the **project you want
 npx skills add c33leron/outcome-qa
 ```
 
-Select the skills and agents you want. The [Skills CLI](https://github.com/vercel-labs/skills) handles discovery and placement. Its [supported agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) includes Codex, Claude Code, Cursor, OpenCode, GitHub Copilot, Gemini CLI, Antigravity, and Hermes Agent. Use `-g` for user-wide installation, or `--copy` if your setup does not support symlinks.
+Select all ten skills for the coordinated workflow, or only the specialists you want. Choose the agents to install for. The [Skills CLI](https://github.com/vercel-labs/skills) handles discovery and placement. Its [supported agent list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) includes Codex, Claude Code, Cursor, OpenCode, GitHub Copilot, Gemini CLI, Antigravity, and Hermes Agent. Use `-g` for user-wide installation, or `--copy` if your setup does not support symlinks.
 
 To target specific agents or install only one skill:
 
@@ -119,4 +119,4 @@ Start a fresh agent session in your project and give it a test objective, the re
 
 You can ask for plain-language progress from the first check, with skill and role names kept out of updates.
 
-If the host does not select a skill automatically, ask it to use `oq-explore` explicitly. See [verification](VERIFICATION.md) for tested installation paths and [support](../SUPPORT.md) for troubleshooting.
+If the host does not select a skill automatically, ask it to use `oq-lead` explicitly for acceptance. See [verification](VERIFICATION.md) for tested installation paths and [support](../SUPPORT.md) for troubleshooting.

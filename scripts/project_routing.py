@@ -34,9 +34,25 @@ LEGACY_0_2_1_LINES = LEGACY_0_1_0_LINES + (
     'After loading, name the selected method and purpose once before QA actions, unless the requested output format forbids it. '
     'Give execution workers the verified path or loaded instructions; give context-only reviewers excerpts, not file-reading duties.',
 )
-LINES = LEGACY_0_2_1_LINES[:-1] + (
+LEGACY_0_3_0_LINES = LEGACY_0_2_1_LINES[:-1] + (
     "Follow the loaded method's startup reference for progress updates in the user's preferred style. "
     'Give execution workers the verified path or loaded instructions; give context-only reviewers excerpts, not file-reading duties.',
+)
+LINES = (
+    'Use the installed Outcome QA methods for QA work:',
+    '- oq-lead: start here for general QA, feature acceptance and regression. Coordinate the relevant methods.',
+    '- oq-explore: execute exploratory product journeys, frontend/API checks and investigation.',
+    '- oq-user-flow: finish acceptance by walking the task from the usual starting point to a usable result.',
+    '- oq-bug-report: write a reproducible defect or short retest comment from established evidence.',
+    '- oq-test-design: planned cases and coverage from requirements; no implied execution.',
+    '- oq-automation: write, review or diagnose automated test code and CI failures.',
+    '- oq-ai-quality: AI meaning, conversation behavior and saved/tool outcomes.',
+    '- oq-checker-audit: reliability of assertions, judges, metrics and evaluation gates.',
+    '- oq-retest: replay a claimed fix under equivalent relevant conditions.',
+    '- oq-security-journeys: scoped feature security and access/data/action controls.',
+    'For a specific task, start with the corresponding specialist. Follow shared startup, including the security review; '
+    'preserve task scope and host permissions. Missing tools are not executed checks.',
+    *LEGACY_0_3_0_LINES[-2:],
 )
 
 
@@ -113,7 +129,8 @@ def transform(data, remove=False):
     after_start = data[begin+len(start):]
     newline = '\r\n' if after_start.startswith(b'\r\n') else '\n'
     current = block(newline)
-    known = (current, block(newline, LEGACY_0_2_1_LINES), block(newline, LEGACY_0_1_0_LINES))
+    known = (current, block(newline, LEGACY_0_3_0_LINES),
+             block(newline, LEGACY_0_2_1_LINES), block(newline, LEGACY_0_1_0_LINES))
     expected = next((candidate for candidate in known
                      if data[begin:begin+len(candidate)] == candidate), None)
     if expected is None:

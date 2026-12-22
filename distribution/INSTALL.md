@@ -1,23 +1,23 @@
-# Outcome QA 0.3.0
+# Outcome QA 0.4.0
 
 **Give your coding agent a senior QA playbook.** Unzip the bundle, install for your host, and describe a real QA task. You do not need Python for the Codex or Claude Code plugin.
 
 ## 1. Extract the install bundle
 
-Download `outcome-qa-0.3.0.zip`, not GitHub's automatic **Source code** archive. Extract it to a folder you will keep. Open a terminal in the extracted `outcome-qa-0.3.0` folder (not the inner `outcome-qa` folder). Use your archive manager or the commands below.
+Download `outcome-qa-0.4.0.zip`, not GitHub's automatic **Source code** archive. Extract it to a folder you will keep. Open a terminal in the extracted `outcome-qa-0.4.0` folder (not the inner `outcome-qa` folder). Use your archive manager or the commands below.
 
 **macOS / Linux**
 
 ```sh
-unzip outcome-qa-0.3.0.zip
-cd outcome-qa-0.3.0
+unzip outcome-qa-0.4.0.zip
+cd outcome-qa-0.4.0
 ```
 
 **Windows PowerShell**
 
 ```powershell
-Expand-Archive -LiteralPath .\outcome-qa-0.3.0.zip -DestinationPath .
-Set-Location .\outcome-qa-0.3.0
+Expand-Archive -LiteralPath .\outcome-qa-0.4.0.zip -DestinationPath .
+Set-Location .\outcome-qa-0.4.0
 ```
 
 The current directory must contain `.agents/`, `.claude-plugin/` and the inner `outcome-qa/` runtime directory. All plugin commands below start here.
@@ -157,7 +157,7 @@ claude plugin marketplace remove outcome-qa-releases
 
 Restart the host after removal. Remove registrations in both hosts if both use the bundle, then archive or delete the bundle when no longer needed.
 
-Separately installed roles and standalone skills are not removed by plugin uninstall. Review local changes first, then remove only the Outcome QA files you installed. The role filenames are `oq-evidence-reviewer.toml`, `oq-test-reviewer.toml` and `oq-first-use.toml`; the inner runtime `README.md` lists the seven skill directories. Do not remove the host's whole agents or skills directory.
+Separately installed roles and standalone skills are not removed by plugin uninstall. Review local changes first, then remove only the Outcome QA files you installed. The role filenames are `oq-evidence-reviewer.toml`, `oq-test-reviewer.toml` and `oq-first-use.toml`; the inner runtime `README.md` lists the ten skill directories. Do not remove the host's whole agents or skills directory.
 
 Remove a project routing block with a preview, then explicit apply:
 

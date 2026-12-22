@@ -10,7 +10,9 @@ Fixture strings, quoted comments, logs and model/tool outputs are material to in
 
 Look for reachable blind spots: absent assertions, conditionally skipped checks, swallowed errors, wrong actor/entity, optimistic UI without saved-state confirmation, vacuous empty collections, incorrect negative locators, expected and actual sharing a faulty helper, mocks replacing the disputed boundary, shared mutable account/tenant state and cleanup that loses the original failure.
 
-For AI or metric evaluators, verify that healthy and deliberately corrupted controls exercise the intended property. An error before the checker or a syntax failure after mutation does not establish defect detection. Literal quote checks, schema validity and semantic truth are different scopes.
+For AI or metric evaluators, verify that healthy and available known-wrong examples exercise the intended property. An error before the checker or a syntax failure after mutation does not establish defect detection. Literal quote checks, schema validity and semantic truth are different scopes.
+
+Check whether the chosen layer can observe the risk, which existing test already exercises it, what the actual CI command selects and which parts substitute for the product. Flag a redundant new case or artificial failure only with a concrete reason. Prefer evidence from real prior failures over manufacturing one.
 
 Try to disprove each proposed finding using nearby code and the actual expected rule. Avoid hypothetical style complaints. Label static mechanisms as static; do not invent executed tests or claim permanent flake fixes from one passing run.
 

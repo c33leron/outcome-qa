@@ -77,6 +77,123 @@ class ReportTests(unittest.TestCase):
         path.write_text(json.dumps(self.report if data is None else data), encoding="utf-8")
         return path
 
+    def snapshots(self):
+        earlier = copy.deepcopy(self.report)
+        earlier["scope"]["required_check_ids"] = ["C1", "C2"]
+        # The second check came from exploration, not from a fixed acceptance plan.
+        proof = self.root / "artifacts" / "duplicate.json"
+        proof.write_bytes(b'{"item_count":2}')
+        earlier["artifacts"].append({"id": "E2", "path": "artifacts/duplicate.json",
+                                     "sha256": hashlib.sha256(proof.read_bytes()).hexdigest()})
+        earlier["checks"].append(dict(earlier["checks"][0], id="C2", status="FAIL",
+                                      observation="Retry created two records", evidence_refs=["E2"]))
+        first = self.root / "earlier.json"
+        first.write_text(json.dumps(earlier), encoding="utf-8")
+        return first, earlier
+
+    def test_previous_snapshot_rejects_erased_or_replaced_failure(self):
+        first, previous = self.snapshots()
+        for change in ("drop", "retry", "new-proof", "criterion", "blocked"):
+            with self.subTest(change=change):
+                current = copy.deepcopy(previous)
+                current["scope"].pop("required_check_ids")
+                finding = current["checks"][1]
+                if change == "drop":
+                    current["checks"].pop()
+                elif change == "retry":
+                    finding.update(status="PASS", observation="Later retry worked", evidence_refs=["E1"])
+                elif change == "new-proof":
+                    finding.update(evidence_refs=["E1"])
+                elif change == "criterion":
+                    finding.update(expectation="Confirmation appears")
+                else:
+                    finding.update(status="BLOCKED", reason="Session expired")
+                path = self.write_report(current)
+                self.assertNotEqual(qa_result.check_file(path)["verdict"], "INVALID")
+                result = qa_result.check_file(path, previous_path=first)
+                self.assert_verdict(result, "INVALID", 3)
+                self.assertTrue(any("C2" in issue for issue in result["issues"]))
+
+    def test_retained_failure_and_separate_good_retry_stay_red(self):
+        first, latest = self.snapshots()
+        latest["checks"].append(dict(latest["checks"][0], id="C2-retry"))
+        latest["checks"][1]["evidence_refs"].append("E1")
+        path = self.write_report(latest)
+        result = qa_result.check_file(path, previous_path=first)
+        self.assert_verdict(result, "FAIL", 1)
+        self.assertEqual(["C2"], result["product_failures"])
+        self.assertEqual(2, result["counts"]["PASS"])
+
+    def test_previous_snapshot_carries_open_work_but_allows_completion(self):
+        older = copy.deepcopy(self.report)
+        older["checks"][0].update(status="BLOCKED", reason="Account pending", evidence_refs=[])
+        older["scope"]["required_check_ids"] = ["C1", "C3"]
+        first = self.root / "open.json"
+        first.write_text(json.dumps(older), encoding="utf-8")
+        # Dropping the obligation from the middle file would let a third snapshot forget it.
+        middle = self.write_report()
+        self.assert_verdict(qa_result.check_file(middle, previous_path=first), "INVALID", 3)
+        self.report["scope"]["required_check_ids"] = ["C1", "C3"]
+        middle = self.write_report()
+        self.assert_verdict(qa_result.check_file(middle, previous_path=first), "INCOMPLETE", 2)
+        last = self.root / "last.json"
+        self.report["scope"].pop("required_check_ids")
+        last.write_text(json.dumps(self.report), encoding="utf-8")
+        self.assert_verdict(qa_result.check_file(last, previous_path=middle), "INVALID", 3)
+        self.report["checks"].append(dict(self.report["checks"][0], id="C3"))
+        last.write_text(json.dumps(self.report), encoding="utf-8")
+        self.assert_verdict(qa_result.check_file(last, previous_path=middle), "PASS", 0)
+
+    def test_previous_cannot_drop_blocked_row_even_if_id_is_listed(self):
+        older = copy.deepcopy(self.report)
+        older["checks"].append(dict(older["checks"][0], id="C2", status="BLOCKED",
+                                    reason="Account pending", evidence_refs=[]))
+        first = self.root / "before.json"
+        first.write_text(json.dumps(older), encoding="utf-8")
+        self.report["scope"]["required_check_ids"] = ["C1", "C2"]
+        path = self.write_report()
+        self.assert_verdict(qa_result.check_file(path, previous_path=first), "INVALID", 3)
+        self.assert_verdict(qa_result.check_file(path, previous_path=path), "INVALID", 3)
+
+    def test_previous_cleanup_cannot_be_waived_in_place(self):
+        first = self.root / "before.json"
+        for state in ("pending", "failed", "verified"):
+            prior = dict(self.report, cleanup={"status": state, "notes": "Test booking created"})
+            first.write_text(json.dumps(prior), encoding="utf-8")
+            self.assert_verdict(qa_result.check_file(self.write_report(), previous_path=first), "INVALID", 3)
+            current = dict(self.report, cleanup={"status": "verified", "notes": "Booking cancelled, list empty"})
+            self.assert_verdict(qa_result.check_file(self.write_report(current), previous_path=first), "PASS", 0)
+
+    def test_previous_cli_checks_target_artifacts_and_strict_input(self):
+        first, latest = self.snapshots()
+        plan = self.root / "plan.json"
+        plan.write_text(json.dumps(dict(version=1, run_id=latest["run_id"], target=latest["target"],
+                                        required_check_ids=["C1"])), encoding="utf-8")
+        path = self.write_report(latest)
+        def run():
+            command = [sys.executable, str(SCRIPT), "check", str(path), "--plan", str(plan),
+                       "--previous", str(first), "--format", "json"]
+            proc = subprocess.run(command, capture_output=True)
+            result = json.loads(proc.stdout)
+            self.assertEqual(proc.returncode, result["exit_code"])
+            return result
+        self.assert_verdict(run(), "FAIL", 1)
+        for field in ("actor", "environment", "build", "run_id", "artifact", "parse", "unreadable"):
+            with self.subTest(field=field):
+                earlier = copy.deepcopy(latest)
+                if field == "run_id":
+                    earlier[field] = "different"
+                elif field == "artifact":
+                    earlier["artifacts"][1]["sha256"] = "0" * 64
+                elif field in earlier["target"]:
+                    earlier["target"][field] = "different"
+                first.write_text(json.dumps(earlier) if field != "parse" else '{"v":1,"v":2}', encoding="utf-8")
+                if field == "unreadable":
+                    first.unlink()
+                result = run()
+                self.assert_verdict(result, "INVALID", 3)
+                self.assertIn("C2", result["product_failures"])
+
     def test_complete_pass_is_read_only(self):
         before = copy.deepcopy(self.report)
         self.assert_verdict(self.validate(), "PASS", 0)

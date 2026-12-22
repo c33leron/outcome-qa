@@ -1,5 +1,14 @@
 # Verification record
 
+## 0.4.0 — coordinated acceptance and reproducible handoff
+
+- On macOS, Codex CLI 0.174.0 installed the generated bundle twice in a fresh profile, exposed the expected runtime and removed the plugin without touching separately installed roles. All ten playbooks exported. The host listed ten enabled methods in three directories. Skills CLI 1.10.0 copied the ten local skills with matching contents.
+- A fresh Codex task asked only about a renamed staff control on a local Chromium rental fixture, without requesting delegation or naming methods. The host trace showed the lead, security, exploration and user-flow reads, separate first-use and evidence-review worker starts and returns, and the staff list vs customer home check. Another exercise on a healthy version distinguished ambiguous save feedback from a failed save. These are agent walkthroughs, not usability research with people.
+- In a separate local automation exercise, the original UI test passed on two saved app versions. The revised test used the same user path on both, saved two changes and reopened the same order. It rejected the stale date on one version and passed the corrected version. The neighboring cancellation check passed on both. No production service or CI pipeline was exercised by this fixture.
+- A cold drafting exercise kept a signed-out starting condition, an order-sensitive login step and the opposite-order control, without turning a suggested source file into a proven cause. A separate blocked retest stayed blocked. A browser exercise found two seeded failures: a stale pickup date and a private note in the staff view. The earlier package also found both. The new draft identified the UI but did not make the driver explicit, so the evidence field now distinguishes browser automation from a manual attempt.
+- The same-run report comparison rejected a lost failure, replaced evidence, a dropped blocked check and discarded pending cleanup. A retained failure plus a green retry stayed red. These are record-consistency checks, not a way to prove a product claim.
+- One description-only routing exercise matched 54 of 54 development prompts. This tests selection against a supplied catalogue, **not** native activation rates, bug recall or superiority. Only Codex was exercised live for this release. The Claude adapter was checked by local tests.
+
 ## 0.3.0 — first-use execution and acceptance coverage
 
 - A fresh Codex session selected the installed first-use executor for a recipient journey. In a synthetic Chromium comparison, a general worker and the named executor both found the confirmed result in the healthy case and both withheld unconfirmed details in the incomplete case. In a separate guided run the first-use worker disclosed the supplied route.

@@ -97,6 +97,24 @@ class RuntimeDistributionTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual('PASS', json.loads(result.stdout)['verdict'])
 
+    def test_packaged_installer_delivers_the_full_skill_tree_without_source_checkout(self):
+        out = self.base / 'runtime only'
+        target = self.base / 'example project' / '.agents' / 'skills'
+        builder.build_directory(out)
+        shutil.rmtree(self.source)
+        result = subprocess.run([sys.executable, '-B', str(out / 'scripts/install_skills.py'),
+                                 '--target', str(target), '--apply'],
+                                capture_output=True, encoding='utf-8', cwd=out)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(sorted(builder.SKILLS), json.loads(result.stdout)['skills'])
+        self.assertEqual(builder.SKILLS, {p.name for p in target.iterdir()})
+        inventory = json.loads((ROOT / 'package-files.json').read_text(encoding='utf-8'))
+        for source in inventory['files']:
+            if source.startswith('skills/'):
+                with self.subTest(path=source):
+                    self.assertEqual((ROOT / source).read_bytes(),
+                                     (target / source.removeprefix('skills/')).read_bytes())
+
     def test_existing_directory_is_not_merged_or_replaced(self):
         out = self.base / 'plugin'
         out.mkdir()

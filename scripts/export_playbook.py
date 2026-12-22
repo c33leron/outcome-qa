@@ -16,7 +16,8 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = {'oq-explore', 'oq-automation', 'oq-ai-quality', 'oq-checker-audit', 'oq-retest', 'oq-security-journeys', 'oq-test-design'}
+SKILLS = {'oq-lead', 'oq-explore', 'oq-user-flow', 'oq-bug-report', 'oq-test-design',
+          'oq-automation', 'oq-ai-quality', 'oq-checker-audit', 'oq-retest', 'oq-security-journeys'}
 DEFAULT_MAX_BYTES = 262144
 LINK = re.compile(r'(!?)\[([^\]\n]+)\]\(([^)\n]+)\)')
 PRIVATE_PATH = re.compile(r'/(?:Users|home)/[^/\s`]+/|\b[A-Za-z]:\\Users\\[^\\\s]+\\')

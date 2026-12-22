@@ -1,6 +1,6 @@
 {
   "name": "outcome-qa",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A senior QA playbook for coding agents: prioritize risks, test real user journeys, and verify what actually happened.",
   "author": {
     "name": "c33leron"
@@ -9,10 +9,10 @@
   "interface": {
     "displayName": "Outcome QA",
     "shortDescription": "Find bugs. Verify outcomes.",
-    "longDescription": "Test web apps, APIs, integrations and AI features with seven focused QA methods. Start from requirements, adapt to new evidence, verify fixes and hand off reproducible findings.",
+    "longDescription": "Coordinate ten QA methods for apps, APIs, integrations and AI. Check the intended outcome, access and everyday usability, challenge the evidence and hand off reproducible bugs.",
     "developerName": "c33leron",
     "category": "Developer Tools",
     "capabilities": [],
-    "defaultPrompt": "Accept this feature from the usual user entry. Cover relevant requirements, usability, boundaries and neighboring behavior, then reconcile the evidence with the original plan."
+    "defaultPrompt": "Use oq-lead to accept this feature from the usual user entry. Check permissions, saved results and recovery, then review coverage and give reproducible findings."
   }
 }

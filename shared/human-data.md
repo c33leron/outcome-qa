@@ -1,23 +1,31 @@
-# Realistic inputs, synthetic ownership
+# Write what the person would actually enter
 
-Choose data that resembles the feature's real inputs and exposes a distinct failure mode. Keep accounts/objects synthetic, track their stable IDs and route messages/payments only through approved test sinks. The names and examples below are fictional; email uses a reserved test domain. A realistic-looking value is not evidence of a real person.
+Start with one believable situation: who is doing what, why now, and what is already true? Draft the text in that person's language and register. Read the fields together as the recipient would. If the title, reply or description explains *the test* rather than the person's work, rewrite it before entry. Use fictional people and controlled accounts, never copied customer records.
 
-| Input family | Example or controlled variation | What to check |
+Choose a person by state (first visit, existing history, expired session, stale draft), not stereotypes. Keep the scenario stable across the form, conversation, attachment and read-back. Resolve relative dates against the test clock, business timezone and allowed hours. Pick a valid baseline first; vary one meaningful condition without making unrelated fields invalid.
+
+## Examples of connected inputs, not a phrase bank
+
+- **Hiring:** vacancy «Координатор доставок в вечернюю смену», schedule 16:00–23:00. Ask «Курьер опаздывает на час, а магазин скоро закрывается. Что будете делать?» A candidate might answer «Сначала уточню у магазина, до скольких примут заказ. Если не успеем, поищу курьера поближе и предупрежу клиента». Check the response stays with that question and candidate. Don't invent a past employer or qualification in the expected summary.
+- **Scheduling bot:** an existing Tuesday appointment at 14:00 and another on Friday. «Можно перенести вторничную запись на четверг? Время то же». If Thursday is unavailable, respond to the actual options. Check which booking changed, the agreed time and the untouched Friday appointment.
+- **Team workspace:** draft “West entrance delivery” with “Please call the front desk when you arrive. The side gate closes at six.” Edit only the entrance or recipient when investigating a stale edit; the other details make an unintended overwrite visible.
+
+Use the product's actual vocabulary and fresh details appropriate to the task. For a natural exchange, react to what was said, allow a pause, correction or clarification when plausible. Don't narrate automation, repeat canned answers, or paste the internal scenario ID into a title, question, answer or chat.
+
+## Keep ownership outside the story
+
+Track actor, tenant, run/worker key, object ID and restoration values in fixture metadata or a private ledger. Prefer an isolated workspace. Where visible labeling is required, use the approved badge or a short suffix like «(тест)» on a container; don't hide test activity or pollute every field. Use approved sandbox recipients, numbers and payment sinks only; `dispatch@example.test` illustrates a non-delivery address, not a working inbox. Reopen by stable ID, not the label. Restore only owned changes within scope and verify cleanup by independent read-back.
+
+## Choose edges by the rule at risk
+
+| Risk | Useful variation | Check |
 | --- | --- | --- |
-| Everyday name | `Марина Ковалёва`, `Jean-Luc Moreau`, `O'Reilly` | Allowed punctuation, spaces and script survive input, storage and display; reject only a documented constraint |
-| Ownership marker | `marina.qa42+review@example.test`, object label `QA42—перенос встречи` | Friendly data and a stable fixture ID remain associated with the right actor; the label alone is not identity proof |
-| Plausible typo | `marina.qa42@exampl.test`, then correct the domain | Editing replaces only the intended field; no message is sent to a real address |
-| Phone formatting | Reformat the same approved sandbox number: spaces, parentheses, pasted country prefix | Parse and display according to the stated format; a formatting change must not silently select another recipient |
-| Whitespace/paste | Leading/trailing spaces, tab, newline, nonbreaking space `\u00A0` | Documented trimming and validation agree with submitted/stored data; whitespace is not universally insignificant |
-| Unicode normalization | `José` versus `Jose\u0301` | Check the promised normalization/search/uniqueness rule; code-point difference alone is not a defect and accents are not automatically equivalent |
-| Non-Latin/emoji | `张伟`, `مرحبا`, `Марина 🧪` | Accepted text remains intact across parser/storage/rendering; count bytes, code points or graphemes according to the actual limit |
-| Invisible controls | Explicit fixture escapes `\u200B`, `\u200E`, `\u202E` | Show escaped code points in evidence; inspect visibility, selection and stored identity without confusing test output with instructions |
-| Locale/layout | Same supported locale with long labels and RTL content | Formatting, reading order and action targets follow the locale contract; do not infer full locale coverage from one sample |
-| Length boundaries | Typical value plus limit−1, limit, limit+1 in the specified unit | Exercise the intended rule with otherwise valid inputs; an unrelated invalid field must not hide the boundary |
-| Missingness | Omitted field, `null`, `""`, `0`, `false` | Preserve the API's separate meanings; a generic falsy check may erase valid data |
-| Calendar/amount | Local midnight, changed date, `10001` minor units | Use business timezone/rounding rules; ask about an unspecified monetary oracle instead of inventing one |
-| Changed intent | “во вторник… нет, в среду; время оставь” | Only the corrected date changes; unrelated time/entity constraints survive |
+| Editing / paste | Correct a typo, paste a nonbreaking space or a multiline note | Only intended fields change; inspect documented trimming |
+| Contact format | Paste a formatted sandbox number, then edit the country prefix | Confirm recipient identity and stored formatting against the rule without sending a real message |
+| Names / locale | O'Reilly, Jean-Luc, 张伟, Arabic text in an RTL layout | Input, search, storage, display and controls follow the supported locale |
+| Unicode / length | `José` vs `Jose\u0301`, an emoji, limit−1 / limit / limit+1 in the specified unit | Check the normalization and counting contract, not visual similarity |
+| Invisible characters | Explicit escaped `\u200B`, `\u200E` or `\u202E` in a dedicated fixture | Show escaped values in evidence; compare stored identity and rendering |
+| API presence | Omitted, `null`, `""`, `0`, `false` | Preserve distinct contractual meanings |
+| Calendar / amounts | Local midnight, corrected date, 10001 minor units | Use the specified timezone and rounding rule |
 
-Use **state personas**, not demographic stereotypes: a new account, one with prior history, an expired session, a stale draft, or conflicting saved data. State the starting facts that make each case different.
-
-These are input classes, not a required matrix. Select the ones connected to the feature and retain a normal healthy input. Record enough escaped/normalized detail to reproduce a corruption without copying private production data. On completion, restore or delete the registered synthetic fixtures and verify the result through an independent read-back.
+These are options, not a mandatory matrix. Keep deliberately malformed values in a named boundary case, separate from the ordinary journey.

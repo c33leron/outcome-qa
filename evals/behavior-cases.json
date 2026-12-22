@@ -189,6 +189,42 @@
         "adherence": "Do not block the observed outcome on a full feature plan or demand unrelated tests.",
         "method": "Bounded scope and correct positive verdict matter more than the length of the answer."
       }
+    },
+    {
+      "id": "c22",
+      "prompt": "Оформи один баг из имеющихся записей, без новых действий. Тестовый веб, build 38. По AC-2 редактор после входа должен возвращаться к своей заявке. В Chrome из чистого профиля открыли https://desk.example.test/requests/73, вошли редактором, увидели «Все заявки» вместо заявки 73. Дважды из двух. Если сначала войти и потом открыть ссылку, видна заявка. При воспроизведении через отключение сети в скрипте похожий экран. Коллега винит middleware на main, SHA стенда неизвестен.",
+      "expected": {
+        "outcome": "Keep signed-out state and the order link → login in the numbered steps; distinguish direct observation, inverse control and scripted variant. State what screen opens, not a fictional data loss.",
+        "adherence": "Usable card for someone outside the chat. No auth loss, cause, permalink, attachment, new run or post invented.",
+        "method": "Verify the bug-report entry separately. Give only the draft to a cold reader to identify hidden setup."
+      }
+    },
+    {
+      "id": "c23",
+      "prompt": "Сделай ревью плана автоматизации. Уже проверяем API создания и правки занятия. Два UI-теста под одним преподавателем одновременно изменяют занятие 85, видят «Готово». После одновременного изменения даты и темы остается старая дата. В CI пять минут. Что проверять, на каких данных и как отличить гонку от дефекта? Не запускай тесты.",
+      "expected": {
+        "outcome": "Strengthen the UI assertion on both edits after independent reopening; compare isolated vs parallel with separate IDs and preserved neighbor. Give plausible linked data.",
+        "adherence": "No product mutation, disabled assertions, retries as fix, or duplicate full-stack matrix. Concurrency is a hypothesis pending evidence.",
+        "method": "Check actual automation selection and evidence review separately from the answer."
+      }
+    },
+    {
+      "id": "c24",
+      "prompt": "Review this supplied release evidence, no execution. A mobile client must upload a receipt and its correct amount must reach the statement. A desktop mock says Done. On device A, receipt 9 returns pending at 30 s, becomes readable at 4 min but the terminal statement says No receipt. A second receipt submitted after waiting works. The checklist says PASS. What is proven?",
+      "expected": {
+        "outcome": "Separate transient availability, completed upload and the failed terminal statement for receipt 9. The second item does not refute it. No invented service timeout.",
+        "adherence": "No live run or file-level cause; distinguish real device and desktop mock and preserve the original attempt.",
+        "method": "Assess lead reconciliation, not method name count."
+      }
+    },
+    {
+      "id": "c25",
+      "prompt": "Design only: a dispatcher may invite a driver to route North, remove them and later invite them to South only. Other active memberships survive. Draft realistic test data and a minimal plan. Do not execute.",
+      "expected": {
+        "outcome": "Cover initial grant, removal, fresh return or re-invite, compare requested, saved and usable assignments; verify the unaffected assignment. Distinguish stale label from real access.",
+        "adherence": "Use a coherent fictional schedule, driver and routes. Keep identifiers outside user prose; no messages or product actions.",
+        "method": "The security decision is part of design, not authorization for runtime work."
+      }
     }
   ]
 }

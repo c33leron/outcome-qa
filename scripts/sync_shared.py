@@ -18,7 +18,8 @@ from strict_json import load, terminal
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = {'oq-explore', 'oq-test-design', 'oq-automation', 'oq-ai-quality',
-          'oq-checker-audit', 'oq-retest', 'oq-security-journeys'}
+          'oq-checker-audit', 'oq-retest', 'oq-security-journeys',
+          'oq-lead', 'oq-bug-report', 'oq-user-flow'}
 NAMES = {'voice.md', 'trust-boundary.md', 'human-data.md', 'skill-start.md',
          'decision-loop.md', 'incident-tracing.md'}
 HEADER = re.compile(rb'<!-- outcome-qa:generated source=(shared/[a-z-]+\.md) sha256=([a-f0-9]{64}) -->\n')

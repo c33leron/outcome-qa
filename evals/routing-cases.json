@@ -5,7 +5,7 @@
     {
       "id": "R01",
       "prompt": "Протестируй новую форму бронирования на DEV по этим требованиям.",
-      "expected_primary": "oq-explore"
+      "expected_primary": "oq-lead"
     },
     {
       "id": "R02",
@@ -221,6 +221,56 @@
       "id": "R44",
       "prompt": "По требованиям регистрации составь минимальный набор ручных сценариев, без автотестов.",
       "expected_primary": "oq-test-design"
+    },
+    {
+      "id": "R45",
+      "prompt": "Прими новую ролевую модель перед релизом и отдай общий вердикт с багами.",
+      "expected_primary": "oq-lead"
+    },
+    {
+      "id": "R46",
+      "prompt": "QA this feature across its whole lifecycle, including the receiving team.",
+      "expected_primary": "oq-lead"
+    },
+    {
+      "id": "R47",
+      "prompt": "Оформи по логу баг понятными шагами для разработчика. Ничего не отправляй.",
+      "expected_primary": "oq-bug-report"
+    },
+    {
+      "id": "R48",
+      "prompt": "Write a brief tracker retest comment based only on the supplied failed attempt.",
+      "expected_primary": "oq-bug-report"
+    },
+    {
+      "id": "R49",
+      "prompt": "Разработчик не смог повторить. Упрости шаги воспроизведения по этим записям.",
+      "expected_primary": "oq-bug-report"
+    },
+    {
+      "id": "R50",
+      "prompt": "Пройди с главной как обычный покупатель. Понятно ли, когда забирать заказ?",
+      "expected_primary": "oq-user-flow"
+    },
+    {
+      "id": "R51",
+      "prompt": "Can a new recipient find their finished statement without hints? Walk the UI.",
+      "expected_primary": "oq-user-flow"
+    },
+    {
+      "id": "R52",
+      "prompt": "Поменяй цвет кнопки в макете, без проверки.",
+      "expected_primary": null
+    },
+    {
+      "id": "R53",
+      "prompt": "Какие из этих проверок автоматизировать? Есть пять минут в CI.",
+      "expected_primary": "oq-automation"
+    },
+    {
+      "id": "R54",
+      "prompt": "Проверь по ТЗ весь релиз и перепроверь найденные дефекты до передачи.",
+      "expected_primary": "oq-lead"
     }
   ]
 }

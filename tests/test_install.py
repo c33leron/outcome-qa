@@ -63,7 +63,8 @@ class InstallTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             target = Path(t)
             result = installer.install(target, True)
-            self.assertEqual(7, len(result['skills']))
+            self.assertEqual(10, len(result['skills']))
+            self.assertEqual(sorted(installer.SKILLS), result['skills'])
             for name in result['skills']:
                 self.assertTrue((target / name / 'SKILL.md').is_file())
                 self.assertTrue((target / name / 'licenses/gstack-MIT.txt').is_file())
@@ -333,6 +334,6 @@ class InstallTests(unittest.TestCase):
                 return publish(src, dst, root, expected)
             with patch.object(installer, '_publish', side_effect=record):
                 installer.install(Path(t) / 'target', True)
-            self.assertEqual(7, len(calls))
+            self.assertEqual(installer.SKILLS, set(calls))
             for names in calls.values():
                 self.assertEqual('SKILL.md', names[-1])

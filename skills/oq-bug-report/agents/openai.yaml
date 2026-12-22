@@ -1,0 +1,6 @@
+interface:
+  display_name: "QA: Bug Report"
+  short_description: "Write reproducible bugs from observed evidence"
+  default_prompt: "Use $oq-bug-report to turn these observations into a concise bug report a developer can reproduce without the chat."
+policy:
+  allow_implicit_invocation: true

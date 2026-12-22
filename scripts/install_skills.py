@@ -11,7 +11,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = {'oq-explore', 'oq-automation', 'oq-ai-quality', 'oq-checker-audit', 'oq-retest', 'oq-security-journeys', 'oq-test-design'}
+SKILLS = {'oq-lead', 'oq-explore', 'oq-user-flow', 'oq-bug-report', 'oq-test-design',
+          'oq-automation', 'oq-ai-quality', 'oq-checker-audit', 'oq-retest', 'oq-security-journeys'}
 
 
 def _is_link(path):
@@ -44,7 +45,7 @@ def _sources():
     _safe_tree(directory)
     entries = sorted(directory.glob('*/SKILL.md'))
     if {p.name for p in directory.iterdir() if p.is_dir()} != SKILLS or {p.parent.name for p in entries} != SKILLS:
-        raise ValueError('Expected the exact complete seven-skill package.')
+        raise ValueError(f'Expected the exact complete {len(SKILLS)}-skill package.')
     for entry in entries:
         _regular(entry, 'skill entrypoint')
         text = entry.read_text(encoding='utf-8')

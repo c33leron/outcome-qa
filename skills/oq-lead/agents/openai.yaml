@@ -1,0 +1,6 @@
+interface:
+  display_name: "QA: Acceptance Lead"
+  short_description: "Own acceptance, independent checks and the final verdict"
+  default_prompt: "Use $oq-lead to test this feature from the ordinary entry, check permissions, verify the saved result and review the evidence before handing off."
+policy:
+  allow_implicit_invocation: true

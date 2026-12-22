@@ -47,12 +47,12 @@ class PromptContracts(unittest.TestCase):
         self.assertFalse((ROOT/'hooks/hooks.json').exists())
         self.assertNotIn('hooks',json.loads((ROOT/'.claude-plugin/plugin.json').read_text(encoding='utf-8')))
 
-    def test_adaptive_and_incident_depth_ship_with_each_standalone_method(self):
+    def test_shared_contract_and_input_guidance_ship_with_each_standalone_method(self):
         """Reference closure, not evidence that a model follows the guidance."""
         shared = json.loads((ROOT / 'shared-references.json').read_text(encoding='utf-8'))['files']
         runtime = json.loads((ROOT / 'runtime-files.json').read_text(encoding='utf-8'))['files']
         for skill in sorted(SKILLS):
-            for name in ('decision-loop.md', 'incident-tracing.md'):
+            for name in ('decision-loop.md', 'incident-tracing.md', 'human-data.md', 'trust-boundary.md', 'voice.md'):
                 with self.subTest(skill=skill, reference=name):
                     relative = f'skills/{skill}/references/_shared/{name}'
                     self.assertEqual(f'shared/{name}', shared.get(relative))

@@ -1,0 +1,6 @@
+interface:
+  display_name: "QA: User Flow"
+  short_description: "Walk the full task without giving away the route"
+  default_prompt: "Use $oq-user-flow to try this as an ordinary user, check what actually happened and show where the interface left you guessing."
+policy:
+  allow_implicit_invocation: true

@@ -38,6 +38,11 @@ LEGACY_0_2_1 = LEGACY_0_1_0.replace(b'<!-- outcome-qa:end -->', (
     b'<!-- outcome-qa:end -->'
 ))
 
+LEGACY_0_3_0 = LEGACY_0_2_1.replace(
+    b'After loading, name the selected method and purpose once before QA actions, unless the requested output format forbids it. ',
+    b"Follow the loaded method's startup reference for progress updates in the user's preferred style. ",
+)
+
 
 class ProjectRoutingTests(unittest.TestCase):
     def symlink(self, link, target, *, target_is_directory=False):
@@ -125,6 +130,38 @@ class ProjectRoutingTests(unittest.TestCase):
                 for remove in (False, True):
                     with self.assertRaisesRegex(ValueError, 'edited'):
                         routing.transform(edited, remove=remove)
+
+    def test_0_3_0_upgrade_preserves_project_and_routes_the_full_catalog(self):
+        for host, filename in (('codex', 'AGENTS.md'), ('claude', 'CLAUDE.md')):
+            for newline in (b'\n', b'\r\n'):
+                with self.subTest(host=host, newline=newline):
+                    path = self.project / filename
+                    prefix = b'\xef\xbb\xbfProject scope' + newline
+                    suffix = b'Private project rules'
+                    before = prefix + LEGACY_0_3_0.replace(b'\n', newline) + suffix
+                    path.write_bytes(before)
+                    preview = routing.configure(self.project, host)
+                    self.assertTrue(preview['changed'])
+                    self.assertNotIn('Private project rules', preview['diff'])
+                    self.assertEqual(before, path.read_bytes())
+                    self.assertTrue(routing.configure(self.project, host, apply=True)['applied'])
+                    self.assertEqual(prefix + routing.block(newline.decode()) + suffix, path.read_bytes())
+                    routes = [line.split(b':')[0][2:].decode() for line in path.read_bytes().splitlines()
+                              if line.startswith(b'- oq-')]
+                    self.assertEqual('oq-lead', routes[0])
+                    self.assertCountEqual([entry.parent.name for entry in (ROOT / 'skills').glob('*/SKILL.md')],
+                                          routes)
+                    self.assertFalse(routing.configure(self.project, host, apply=True)['changed'])
+                    self.assertEqual(prefix + suffix, routing.transform(before, remove=True))
+                    routing.configure(self.project, host, apply=True, remove=True)
+                    self.assertEqual(prefix + suffix, path.read_bytes())
+
+    def test_edited_0_3_0_startup_instruction_is_preserved(self):
+        edited = LEGACY_0_3_0.replace(b'progress updates', b'private progress updates')
+        self.assertNotEqual(LEGACY_0_3_0, edited)
+        for remove in (False, True):
+            with self.assertRaisesRegex(ValueError, 'edited'):
+                routing.transform(edited, remove=remove)
 
     def test_modified_released_block_is_not_migrated_or_removed(self):
         path = self.project / 'AGENTS.md'

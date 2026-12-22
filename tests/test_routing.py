@@ -44,18 +44,19 @@ class RoutingTests(unittest.TestCase):
 
     def test_prepared_input_does_not_leak_answer_keys(self):
         prepared = routing.prepare(self.truth)
-        self.assertEqual(7, len(prepared['catalog']))
+        self.assertEqual(10, len(prepared['catalog']))
         for item in prepared['cases']:
             self.assertEqual({'id', 'prompt'}, set(item))
 
     def test_real_case_set_complete(self):
-        self.assertEqual(44, len(routing.cases(ROOT / 'evals/routing-cases.json')))
+        self.assertEqual(54, len(routing.cases(ROOT / 'evals/routing-cases.json')))
 
     def test_operational_catalogs_match_declared_skills(self):
         import export_playbook
         import install_skills
         expected = {'oq-explore', 'oq-test-design', 'oq-automation', 'oq-ai-quality',
-                    'oq-checker-audit', 'oq-retest', 'oq-security-journeys'}
+                    'oq-checker-audit', 'oq-retest', 'oq-security-journeys',
+                    'oq-lead', 'oq-bug-report', 'oq-user-flow'}
         self.assertEqual(expected, routing.SKILLS)
         self.assertEqual(expected, export_playbook.SKILLS)
         self.assertEqual(expected, install_skills.SKILLS)

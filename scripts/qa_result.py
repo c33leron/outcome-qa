@@ -321,22 +321,78 @@ def validate_report(data: Any, base_dir: Path, *, plan: Any = _NO_PLAN) -> dict[
     return finish()
 
 
-def check_file(path: Path, *, plan_path: Path | None = None) -> dict[str, Any]:
+def _compare_snapshot(previous: dict, current: dict, result: dict) -> None:
+    """Compare two independently validated snapshots of the same ongoing run."""
+    issues = result["issues"]
+    if previous["run_id"] != current["run_id"] or previous["target"] != current["target"]:
+        issues.append("Previous snapshot: different run or target; do not merge attempts")
+        return
+    if "superseded_by" in previous:
+        issues.append("Previous snapshot: superseded; use a current snapshot of this run")
+        return
+
+    if previous["cleanup"]["status"] != "not_needed" and current["cleanup"]["status"] == "not_needed":
+        issues.append("Cleanup obligation removed; retain its status or verify restoration")
+
+    prior = {c["id"]: c for c in previous["checks"]}
+    latest = {c["id"]: c for c in current["checks"]}
+    before = {a["id"]: a["sha256"].lower() for a in previous["artifacts"]}
+    after = {a["id"]: a["sha256"].lower() for a in current["artifacts"]}
+    required = previous["scope"].get("required_check_ids", [])
+    for cid in dict.fromkeys([*prior, *required]):
+        old, new = prior.get(cid), latest.get(cid)
+        if new is None:
+            # Carry the obligation in the report itself, not just this CLI invocation.
+            if old:
+                issues.append(f"{cid}: prior {old['status']} check missing from current report")
+            elif cid not in current["scope"].get("required_check_ids", []):
+                issues.append(f"{cid}: prior required ID removed without a result")
+            continue
+        if not old:
+            continue
+        if any(old[key] != new[key] for key in ("expectation", "basis")):
+            issues.append(f"{cid}: criterion changed since the previous snapshot")
+        if old["status"] == "FAIL":
+            if new["status"] != "FAIL":
+                issues.append(f"{cid}: prior FAIL replaced; record the retry separately")
+            if not {before[r] for r in old["evidence_refs"]} <= {after[r] for r in new["evidence_refs"]}:
+                issues.append(f"{cid}: prior failure evidence no longer attached")
+
+
+def check_file(path: Path, *, plan_path: Path | None = None,
+               previous_path: Path | None = None) -> dict[str, Any]:
     try:
         data = load_json(path)
     except (OSError, ValueError, UnicodeError, RecursionError) as error:
         result = validate_report(None, path.parent)
         result["issues"] = [f"Report could not be read as strict UTF-8 JSON ({type(error).__name__})"]
         return result
-    if plan_path is None:
-        return validate_report(data, path.parent)
-    try:
-        plan = load_json(plan_path)
-    except (OSError, ValueError, UnicodeError, RecursionError) as error:
-        result = validate_report(data, path.parent, plan=None)
-        result["issues"].append(f"Plan could not be read as strict UTF-8 JSON ({type(error).__name__})")
+    plan = _NO_PLAN
+    if plan_path is not None:
+        try:
+            plan = load_json(plan_path)
+        except (OSError, ValueError, UnicodeError, RecursionError) as error:
+            result = validate_report(data, path.parent, plan=None)
+            result["issues"].append(f"Plan could not be read as strict UTF-8 JSON ({type(error).__name__})")
+            return result
+    result = validate_report(data, path.parent, plan=plan)
+    if previous_path is None or result["issues"]:
         return result
-    return validate_report(data, path.parent, plan=plan)
+    try:
+        if path.samefile(previous_path):
+            raise ValueError("Comparison requires a separate snapshot")
+        previous = load_json(previous_path)
+        earlier = validate_report(previous, previous_path.parent)
+        if earlier["issues"]:
+            result["issues"].extend("Previous snapshot: " + issue for issue in earlier["issues"])
+        else:
+            _compare_snapshot(previous, data, result)
+    except (OSError, ValueError, UnicodeError, RecursionError) as error:
+        result["issues"].append(f"Need a distinct readable previous snapshot ({type(error).__name__})")
+    if result["issues"]:
+        result["verdict"] = "INVALID"
+        result["exit_code"] = EXIT_CODES["INVALID"]
+    return result
 
 
 class _Parser(argparse.ArgumentParser):
@@ -354,9 +410,10 @@ def main(argv: list[str] | None = None) -> int:
     check = commands.add_parser("check", help="Read-only validation of a v1 report and its referenced artifacts")
     check.add_argument("path", type=Path)
     check.add_argument("--plan", type=Path, help="Compare this run with a separate pre-run v1 check inventory")
+    check.add_argument("--previous", type=Path, help="Require continuity with a separate earlier snapshot of this run")
     check.add_argument("--format", choices=("json", "text"), default="text")
     args = parser.parse_args(argv)
-    result = check_file(args.path, plan_path=args.plan)
+    result = check_file(args.path, plan_path=args.plan, previous_path=args.previous)
     if args.format == "json":
         print(json.dumps(result, ensure_ascii=True, indent=2))
     else:

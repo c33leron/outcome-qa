@@ -2,7 +2,7 @@
 
 ## Give your coding agent a senior QA playbook.
 
-**Seven practical QA methods for coding agents:** human journeys, frontend and API behavior, test design, automation, AI quality, fix verification and feature security.
+**Ten practical QA methods:** coordinate acceptance, follow the ordinary journey and deliver a finding someone else can reproduce.
 
 Start with what should happen and what can go wrong. Test the way people really use the product, follow unexpected behavior across layers, and back every finding with evidence someone else can reproduce.
 
@@ -14,6 +14,9 @@ Skill descriptions help a compatible host choose the method from your task. Expl
 
 | Need | Skill |
 |---|---|
+| Own feature acceptance, regression or a release decision | `oq-lead` |
+| Try a task from the normal entry without a route hint | `oq-user-flow` |
+| Write a reproducible defect or a short retest comment | `oq-bug-report` |
 | Test cases and coverage from requirements | `oq-test-design` |
 | Frontend, API, integration or regression testing | `oq-explore` |
 | Automated tests, fixtures, flaky failures and CI | `oq-automation` |
@@ -45,13 +48,13 @@ For a session-only Claude Code load, run `claude --plugin-dir ./outcome-qa` from
 
 ## A lead that adapts during testing
 
-For a broad “test this task” request, Explore leads the investigation and reassesses after meaningful observations. It can load another Outcome QA method or a suitable installed outside skill, use an available tool, delegate an independent branch, and reconcile the returned evidence. Frontend/backend labels alone do not start extra agents. Direct specialist requests still enter their own method.
+For general acceptance, `oq-lead` keeps one list of promised outcomes and evidence. Every product check includes the relevant protection and the ordinary user's perspective. The lead calls available independent executors for separate work, reconciles the final user journey and requests review before handoff. Give the first-use worker the goal without the route. If delegation is unavailable, state that the check was not independent. For a narrower job enter its specialist directly.
 
 This is host-driven coordination, not a background orchestrator or new permission grant. The host must actually expose the skill, tool or worker capability. The lead preserves task scope, isolates mutable state, joins workers before cleanup and reports concrete gaps. It does not install tools automatically or promise every available method will run.
 
 ## What is in the kit
 
-- Seven focused skills with their own references and worked examples.
+- Ten focused skills with their own references and worked examples.
 - A first-use executor (`oq-first-use` in Codex, `qa-first-use` in Claude Code) takes the ordinary user entry and a goal in a fresh context, then reports what they could actually find and do. A general worker with a fresh context can also perform this walk.
 - Two optional reviewer definitions: evidence review and automated-test review. The lead supplies the relevant material; context-only reviewers do not independently execute the product.
 - Explicit Claude commands: `/outcome-qa:qa`, `/outcome-qa:qa-retest`, `/outcome-qa:qa-report`.

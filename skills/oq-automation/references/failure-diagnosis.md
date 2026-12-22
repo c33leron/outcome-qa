@@ -19,3 +19,13 @@ Start with the first causal failure in a cascade. If authentication fails, ten d
 Compare failing and working attempts by build/config, account/role, fixture, sequence and observation channel. Preserve an allowed alternate-path control as a control: an API success cannot certify a broken browser path.
 
 After a retry, count side effects and cleanup owned data. Do not make another mutating attempt merely because the runner offers “retry”. If the operation outcome is unknown, establish it first or use a permitted duplicate-safe recovery mechanism.
+
+## Show why the repair works
+
+Compare the exact CI invocation with the local command: selected project, retries, worker count, seed/order, timezone, build and dependencies. Confirm the target was collected and reached in each. Keep the earliest failing trace and a comparable successful one, with sensitive content removed.
+
+- **Fails only beside another test:** compare mutable fixture IDs and cleanup times. Reproduce the pair in the affected order or normal worker configuration. Serializing the entire suite can hide shared-state damage.
+- **Wrong value after a successful save:** pair the visible input, emitted request, completion event and fresh read for one ID. A request carrying the old value differs from a correct request rendered from a stale cache.
+- **Intermittent wait:** check when the observer was armed, what entity its predicate matched and which terminal state actually arrived. Poll a read, not a submission. Surface terminal failure immediately, not as a generic timeout.
+
+Change the mechanism supported by evidence. After repair, rerun the original failing selection under its triggering conditions and a relevant independent neighbor. Preserve prior failures and distinguish a focused rerun from a complete suite. If the trigger cannot be recreated, say which risk remains unverified; don't infer a flake rate from retries selected only after failure.

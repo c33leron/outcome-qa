@@ -24,6 +24,18 @@ Choose a persona by relevant **state and context**: a new user with no records, 
 
 “After an unclear response, a user retries the same order” is a concrete sequence; random clicking is not. Use [realistic human data](_shared/human-data.md) to make inputs believable while retaining safe synthetic ownership and independent read-back.
 
+## Let the product's response choose the next check
+
+Notice the first point where a person must guess, wait, correct something or recover. Reproduce what that person would reasonably try next. Verify the cue they actually got and the lasting effect independently. These examples are alternatives, not a checklist:
+
+- A submit button gives no feedback while pending. Retry the same intent through the normal control with owned test data. Reopen the resulting records and count effects; one creation does not erase an ambiguous wait. Separate retrying the same intent from deliberately submitting a second one.
+- A voice interaction produces the expected report. Also listen from the recipient's side: can a person follow the pace, finish an answer after a natural pause, recover after being interrupted and recognize the end? Preserve the audio interval and the observable consequence. A transcript cannot substantiate overlap, pace or audibility. Without usable audio, leave those properties unverified; do not invent timing thresholds.
+- A new user finds a document only after being told its exact name. Try an ordinary phrase for the same goal and follow the cues for recovery when the first query is empty. Report discoverability separately from whether the document exists.
+
+## Carry a missed scenario into the next run
+
+After a correction or false pass, record the missed human action and the result that would disprove your earlier conclusion. Run the smallest check that separates the two results; retain still-valid evidence and rerun only affected paths unless the release criteria or changed conditions require more. Keep one-off details in the run. When an authorized update promotes a reusable scenario, include its cue, plausible action and observable end state, not a new mandatory checklist. Use a healthy and a known-bad result when available, then select the scenario on the next relevant task before the symptom is supplied again.
+
 ## An executable charter, not a long plan
 
 Use a compact form when the work warrants it:

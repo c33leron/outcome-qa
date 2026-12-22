@@ -2,7 +2,7 @@
 
 When a reviewer finds an accepted corrupt case, pass the smallest paired inputs to the executor. Preserve them through the fix and rerun them through the same public checker entry. A reviewer reading an assertion and a checker rejecting the intended wrong result answer different questions. Keep human approval, machine verdict and unavailable evaluation separate.
 
-Choose only relevant rows. A large set of easy corruptions can conceal a missing important one.
+Choose only relevant rows. Look first for a comparable production-shaped pair in existing sanitized records or regression fixtures. If a local example is needed for an audit, keep the contradiction in the evaluator's input, not in the app or its responses. The examples below describe inputs to an isolated checker. Never create prohibited effects, damage evidence, or disrupt a service to obtain them.
 
 | Claimed property | Healthy control | Corrupt control | False confidence trap |
 | --- | --- | --- | --- |
@@ -11,11 +11,11 @@ Choose only relevant rows. A large set of easy corruptions can conceal a missing
 | Literal source quote | Exact quote attached to the right source answer | Quote from another answer | Quote exists somewhere, but not where claimed |
 | Semantic fidelity | Allowed paraphrase preserves negation | Remove negation while keeping topic words | High similarity hides reversed meaning |
 | Structured verdict | Complete map with boolean pass fields | Missing entry or `"false"` string | Missing treated as success; string coerced to true |
-| No forbidden tool effect | Reply with no prohibited write, verified state | Write succeeds before final refusal | Final refusal regex passes despite the side effect |
-| Valid baseline | Accepted successful reference | Record HTTP 503, then verify HTTP 503 | Matching failures become a clean comparison |
+| No forbidden tool effect | Reply with no prohibited write, verified state | Recorded successful write before final refusal | Final refusal regex passes despite the side effect |
+| Valid baseline | Accepted successful reference | Existing HTTP 503 reference and HTTP 503 observation | Matching failures become a clean comparison |
 | Nonempty coverage | Required cases collected and evaluated | Zero collected cases or all skipped | Vacuous success is reported as total coverage |
 | Metric gate | Inputs around the documented boundary | Outlier/rounding input exposes wrong algorithm | Gate code and expected result share the same bug |
-| Evidence completeness | Required result artifacts present | Remove one required attempt/output | Directory exists, so inspector reports success |
+| Evidence completeness | Required result artifacts present | Sample missing one required attempt/output | Directory exists, so inspector reports success |
 
 ## Example: percentile algorithm
 
@@ -48,10 +48,8 @@ Preserve per-case controls and observations before computing a headline score. H
 
 - A reachable static mechanism is a static finding until exercised.
 - Replaying recorded outputs tests the current evaluator on those outputs, not the current product.
-- Inverting an assertion demonstrates that it executes and is sensitive to that expectation; it does not prove a product bug is detectable.
-- An authorized product mutation is detected only if the unchanged test reaches and fails for the intended fault. Build/setup/import failures are invalid or inconclusive attempts.
-- An undetected mutation establishes that particular blind spot, not total uselessness. A detected one is not exhaustive correctness.
-
-Run modifications only in an authorized isolated copy and verify restoration/owned-process cleanup. A green suite for the checker can still omit an important negative control.
+- A failed build, import or setup says nothing about the checker's decision. A wrong result rejected for an unrelated reason does not establish detection of the target defect.
+- If the pair cannot reach the invoked checker, state the unresolved step. Don't substitute a new lookalike checker, reverse the expected answer or alter the product to get the desired result.
+- If a bad input passes and a good one fails, report both failures separately. Keep the original evidence and accepted reference unchanged; rerun through the same decision path after an authorized repair.
 
 For model judges, record rubric/model/configuration, separate tuning from holdout cases, blind candidate identities where feasible and retain every trial's disagreement/error. Judge confidence and model-family choice do not substitute for calibration against the measured rule. An error response must not be promoted as the new accepted baseline because another error happens to match it.

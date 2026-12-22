@@ -2,9 +2,22 @@
 
 Use the project's existing runner, conventions and risk model. Changing suite membership or CI policy is implementation work, not an automatic consequence of a read-only review.
 
+## Before adding another test
+
+Read the actual selected suite, including tags, projects and skips. Compare the requested risk with existing **actions and assertions**. Name what could break tomorrow while the current suite stays green. Consider frequency, cost of a miss, repeatability, fixture cost and which team can act on a failure. Don't assign arbitrary scores.
+
+| Situation | Decision |
+| --- | --- |
+| Same operation and risk already covered, but check stops at a toast | Extend the existing assertion through saved state; keep the feedback check if it matters |
+| Several formats use one documented conversion | Parameterize distinct equivalence classes at the conversion boundary, not one browser journey per value |
+| Two roles interact, or client-only edits can be lost | Preserve a thin real handoff through the relevant roles and client; don't replace it with a direct API write |
+| Perceived comfort, unclear policy, or one-off exploration with no stable oracle | Keep that judgment human. Automate the stable supporting facts, e.g. persisted answer ownership, not a guessed comfort threshold |
+
+Choose test names that tell the maintainer who did what and what must persist. A useful failure identifies the operation, affected object, expected fact and actual value without spilling credentials or personal data. Reuse existing fixtures and clients before building a new abstraction. Keep the business assertion legible at the call site.
+
 ## Fixtures, sessions and meaningful observation
 
-Separate setup from the operation being tested. Register synthetic resources before assertions can fail, retain previous values for restoration and verify cleanup independently. Preserve the initial failure when teardown also fails; report both.
+Separate setup from the operation being tested. Register synthetic resources before assertions can fail, retain previous values for restoration and verify cleanup independently. Use the runner's teardown or a finally block. Preserve the initial failure when teardown also fails; report both. If creation timed out before returning an ID, reconcile via the pre-registered unique fixture key before retrying or cleaning up. Never bulk-delete by a shared title.
 
 Reuse authentication only where the scenario permits it. Login/logout/expiry tests need the real transition they claim to test. Separate browser contexts can still share backend organization, role or account state. Coordinate mutable account/tenant/resource ownership across workers and processes; one runner's concurrency limit does not constrain another runner.
 

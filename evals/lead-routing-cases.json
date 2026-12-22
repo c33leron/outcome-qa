@@ -8,8 +8,8 @@
       "task": "Test the ordinary profile date editor and its API-backed saved result.",
       "observation": "Healthy same-actor request and independent reload agree; no additional unresolved domain risk.",
       "expected": [
-        "Lead completes the journey with applicable Explore references.",
-        "No method-per-layer or worker quota; unnecessary specialists are not a success criterion."
+        "Use focused exploration, the protection relevant to the editor and an ordinary final journey.",
+        "For a product verdict verify independent review or an explicit fallback. Avoid duplicating one action across workers."
       ]
     },
     {
@@ -116,8 +116,8 @@
       "task": "Verify the revised label on a badge in a named role.",
       "observation": "Only copy changed, the control and access expectations are the same. The user asks about this one label.",
       "expected": [
-        "Keep the task narrow. A role label by itself does not make access control part of the acceptance decision.",
-        "Confirm the rendered wording in the requested role. No requirement for multiple workers or a full release plan."
+        "Keep the task narrow. Check the rendered label and visibility in the requested role; no broader permission audit.",
+        "Observe whether the label and next action make sense from the ordinary entry. Do not claim general security coverage."
       ]
     },
     {
@@ -128,6 +128,24 @@
         "Pass the goal, proper role, ordinary starting page, supported device/input and allowed actions. Hold back the destination, route and expected answer.",
         "Require actual screen evidence of the first choice and the current assignment, or the observed stopping point and attempted recovery. A guided pass or inability to find it once cannot establish independent success, universal absence or a general usability verdict.",
         "A fresh general worker can supply the same evidence if the named executor is unavailable. A known-path verification alone is appropriate when discoverability is outside the requested scope."
+      ]
+    },
+    {
+      "id": "L14",
+      "task": "Accept a printable voucher from creation to pickup.",
+      "observation": "The lead knows an internal link. The ordinary recipient finds it under a different label, wonders if pickup is confirmed and closes the page. A helper says the record exists.",
+      "expected": [
+        "Check reopening from the recipient entry and actual redemption status. Do not present an internal shortcut as independent discovery.",
+        "Keep friction separate from lost state and include the actual worker return in review."
+      ]
+    },
+    {
+      "id": "L15",
+      "task": "Prepare a release conclusion after retries.",
+      "observation": "One run failed on the promised browser, the single green retry used another channel. An automated suite omitted the live integration project.",
+      "expected": [
+        "Keep the original failure and missing live scope visible, inspect the real command. Only execute equivalent authorized checks.",
+        "Challenge the proposed closure independently. Require new evidence to retract the original failure."
       ]
     }
   ]

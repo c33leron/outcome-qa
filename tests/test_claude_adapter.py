@@ -26,7 +26,8 @@ class ClaudeAdapterTests(unittest.TestCase):
                 data = json.loads(result.stdout)
                 self.assertEqual({'hookSpecificOutput'}, set(data))
                 self.assertEqual('SessionStart', data['hookSpecificOutput']['hookEventName'])
-                for skill in ['oq-test-design', 'oq-explore', 'oq-automation', 'oq-ai-quality',
+                for skill in ['oq-lead', 'oq-user-flow', 'oq-bug-report',
+                              'oq-test-design', 'oq-explore', 'oq-automation', 'oq-ai-quality',
                               'oq-checker-audit', 'oq-retest', 'oq-security-journeys']:
                     self.assertIn(skill, data['hookSpecificOutput']['additionalContext'])
                 results.append(result.stdout)

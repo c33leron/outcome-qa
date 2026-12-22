@@ -3,13 +3,13 @@
 This offline Python 3.10+ helper prepares task-only packets and checks **external,
 independently supplied adjudications** against frozen inputs and raw artifacts.
 It does not call a model, collect telemetry, or decide semantic truth with regexes.
-The sixteen synthetic cases cover decision, actor, discovery, durable-outcome,
+The twenty synthetic cases cover decision, actor, discovery, durable-outcome,
 cleanup, continuation, and requirements-review failures. The requirements cases
 exercise missing artifact placement, conflicting and superseded sources, a change
 after earlier acceptance, a smoke with no specification, linked local requirements,
 an owner question ready to forward, and delivery through a local mock. Healthy
 and non-QA controls cover a clear requirement and a simple translation. These
-public **development cases** have
+public **development cases** include cold bug handoff, automation scope, preserved failures and a membership lifecycle. They have
 visible rubrics. Disclose when a performer has seen the source or rubric before a
 run. Unit tests establish the helper's boundary behavior. Model behavior requires
 recorded runs and independent review.

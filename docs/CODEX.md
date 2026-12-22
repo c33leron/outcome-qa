@@ -1,6 +1,6 @@
 # Codex integration
 
-For the seven QA skills, use the [standard skills install](INSTALL.md). For the full plugin, [prepare the clean marketplace from a clone](INSTALL.md#native-plugin). Choose one route per discovery scope to avoid duplicate skills.
+For the ten QA skills, use the [standard skills install](INSTALL.md). For the full plugin, [prepare the clean marketplace from a clone](INSTALL.md#native-plugin). Choose one route per discovery scope to avoid duplicate skills.
 
 ## Install and verify discovery
 
@@ -18,7 +18,7 @@ Use an ordinary task:
 
 > Test this feature against the acceptance criteria. Exercise the user journey, investigate meaningful risks and verify the saved result.
 
-For routing diagnosis, explicitly request `oq-explore` and inspect the actual skill-file read in the host trace. The agent's statement that it used a skill is not proof of discovery. Installation, discovery and successful product execution are separate checks; the release record is in [Verification](VERIFICATION.md).
+For routing diagnosis, explicitly request `oq-lead` and inspect the actual skill-file read in the host trace. The agent's statement that it used a skill is not proof of discovery. Installation, discovery and successful product execution are separate checks; the release record is in [Verification](VERIFICATION.md).
 
 ## Stale paths and visible selection
 
@@ -72,7 +72,7 @@ The evidence and test reviewers are **context-only**. The lead supplies relevant
 
 This is a capability reduction, not a separate security sandbox: Codex inherits parent permissions and traditional MCP configuration. Avoid giving a reviewer unnecessary sensitive capabilities. No model or reasoning override is specified; the host's configured inheritance applies.
 
-A reviewer is useful for a disputed conclusion or substantive test change. It is not a mandatory extra step for every check. The main agent retains responsibility for the final outcome and unresolved disagreements.
+Before closing acceptance or material findings, start an evidence review when delegation is available. For substantive tests use a test reviewer. Bundle related evidence rather than requesting review after each click. If a role is missing, use a capable general worker, or label a self-check as such. The main agent retains responsibility for the final outcome and unresolved disagreements.
 
 ## Optional project routing
 

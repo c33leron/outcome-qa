@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — 2026-12-22
+
+- Added `oq-lead`, `oq-user-flow` and `oq-bug-report`. Acceptance now has an owner, a scoped protection check, a final ordinary-user journey and an independent challenge when the host supports it. A reader gets repeatable steps, expected vs actual results, impact and proof.
+- Updated the first-use and review roles, direct specialist startup and project routing. Existing unmodified routing blocks can be upgraded without replacing unrelated instructions.
+- Realistic fictional inputs keep run IDs outside visible prose. Automation starts with the risk an existing test misses, confirms the chosen CI path and checks lasting effects without injecting product failures.
+- Added optional `qa_result.py check ... --previous earlier.json` for continuity within a run. It rejects dropped prior failures, missing proof and silently abandoned obligations. Earlier report formats still work.
+
 ## 0.3.0 — 2026-12-02
 
 - The optional first-use executor starts at the ordinary UI entry with a goal and an assigned role. It returns the first choice, observed obstacles and verified result. It discloses route hints so a guided walkthrough is recognizable. Codex can install this executor separately alongside existing reviewers.

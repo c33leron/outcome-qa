@@ -11,3 +11,9 @@ After a healthy path, choose the next materially different risk: correction, ret
 **Useful:** “The normal save worked. Pasting a corrected date displayed the new value, but reload restored the old one. The request already carried the old date, so inspect the input-to-request mapping first. Safari is not checked.”
 
 Give the smallest artifact that serves the task: a short answer for one check, traceable coverage for a larger run. Designed, executed, blocked and uncertain work remain distinguishable without turning every message into a ceremonial report.
+
+## When handing off a bug
+
+Use `oq-bug-report` for the full card or retest comment when available. Give someone without the chat the shortest **verified** route to the same failure, not your investigation history. Prefer one person in one window when sufficient. Keep any essential second actor, device, timing or prior state. In an authorized test, replay the written steps from their stated start without hidden setup. If they diverge, locate the first difference; don't present an untested shortcut or automation-only sequence as a reliable manual repro.
+
+Name the role and starting state, then number concrete actions using actual labels or a safe link. Put order-sensitive conditions in the step where they matter. State what should happen, what the person sees instead and how to confirm the consequence. Pair proof with that route; keep controls, other setups and useful diagnostics separate. A writing-only request does not authorize another run or publication.

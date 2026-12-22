@@ -10,7 +10,7 @@ The human-journey method in `skills/oq-explore/` and shared practices re-express
 - Original areas: `qa-only/SKILL.md`, `qa/sections/exploratory.md`, `qa/sections/qa-patterns.md`, and `qa/references/issue-taxonomy.md`.
 - Local adaptation entrypoint SHA-256 used as input: `7ff6b9b158954115a2d04fd5a3eaac1cf47d9f9a31e16bbd122b54ba0262b8ef`.
 - Preserved ideas: report-only exploration, bounded charters, observation/hypothesis/probe, realistic state sequences, equivalent reproduction and evidence-bounded claims.
-- Changes here: seven discriminating skill scopes, portable per-skill references, RU/EN task discovery, separate AI-output and checker auditing, changed-contract retests, explicit tool/product failure distinction, optional reviewers, synthetic lab and new helper implementations.
+- Changes here: ten discriminating skill scopes, portable per-skill references, RU/EN task discovery, separate AI-output and checker auditing, changed-contract retests, explicit tool/product failure distinction, optional reviewers, synthetic lab and new helper implementations.
 - The gstack runtime, browser engine, updater, hooks and recorder are **not bundled**. The personal recorder is also not copied.
 
 The original copyright and MIT permission notice are retained in `licenses/gstack-MIT.txt`. Each skill also carries the full MIT notices in its own `LICENSE.txt`, so installers that copy only the skill folder preserve attribution. Keep the applicable notices with redistributed copies.
@@ -22,7 +22,7 @@ These were inspected during design. No source code or substantial text from thes
 | Source / pinned revision | Mechanism studied | Outcome QA decision |
 |---|---|---|
 | [voidmatcha/e2e-skills — a770334](https://github.com/voidmatcha/e2e-skills/tree/a7703345e1248006aab61cc168d1ae138d6f0278), Apache-2.0 | Test-strength audits; app faults versus assertion mutation | Keep the distinction in checker auditing; never count build/setup failure as detection |
-| [petrkindlmann/qa-skills — 6243425](https://github.com/petrkindlmann/qa-skills/tree/62434253c2592f27b494609c27f224939c86346d), MIT | Context routing; incomplete command results; skills-on/off experiments | Use focused task scopes; no mandatory meta-agent; record limits instead of manufacturing PASS |
+| [petrkindlmann/qa-skills — 6243425](https://github.com/petrkindlmann/qa-skills/tree/62434253c2592f27b494609c27f224939c86346d), MIT | Context routing; incomplete command results; skills-on/off experiments | Use focused task scopes; a lead method for acceptance, direct specialist entry for focused work; record limits instead of manufacturing PASS |
 | [0xSteph/pentest-ai-agents — e5d7aa0](https://github.com/0xSteph/pentest-ai-agents/tree/e5d7aa02c4c0c29a90e4789034b45e0cb7488e89), MIT | Original-proof retest and neighboring behavior | Adapt the idea to quality verification; no offensive runtime bundled |
 | [obra/superpowers — 22f0b46](https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7), MIT | Discriminating diagnosis and verification before completion | State changes determine evidence freshness, not message boundaries |
 | [testland/qa — 12772c9](https://github.com/testland/qa/tree/12772c93d3ffd7c8b79f683b01b539afdc2e9b47), MIT | Confirmation testing; eval calibration and sham control | Separate retest from release regression and supplied fixtures from unseen evidence |

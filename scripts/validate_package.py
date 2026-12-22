@@ -5,10 +5,9 @@ import re
 import sys
 from pathlib import Path
 from strict_json import load as load_json, loads as loads_json
-from sync_shared import check as check_shared
+from sync_shared import SKILLS, check as check_shared
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = {'oq-explore', 'oq-automation', 'oq-ai-quality', 'oq-checker-audit', 'oq-retest', 'oq-security-journeys', 'oq-test-design'}
 
 
 def frontmatter(path):
@@ -54,7 +53,7 @@ def validate(root=ROOT):
         require(codex['interface'] == presentation, 'Codex presentation drift')
         require(codex['skills'] == './skills/', 'Wrong skill directory')
         found = {p.parent.name for p in (root / 'skills').glob('*/SKILL.md')}
-        require(found == SKILLS, f'Expected seven skills, found {sorted(found)}')
+        require(found == SKILLS, f'Expected {len(SKILLS)} skills, found {sorted(found)}')
         for name in sorted(found):
             entry = root / 'skills' / name / 'SKILL.md'
             fields, body = frontmatter(entry)

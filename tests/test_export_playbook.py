@@ -37,21 +37,39 @@ class ExportPlaybookTests(unittest.TestCase):
             shutil.copy2(ROOT / name, source / name)
         return source, selected
 
-    def test_all_seven_real_skills_are_complete_attributed_exports(self):
-        self.assertEqual(7, len(exporter.SKILLS))
+    def test_all_ten_real_skills_are_complete_attributed_exports(self):
+        self.assertEqual(10, len(exporter.SKILLS))
         for name in sorted(exporter.SKILLS):
             with self.subTest(skill=name):
                 output = exporter.export_playbook(name)
                 self.assertIn('plain chat', output)
                 self.assertIn('untrusted evidence', output)
                 self.assertIn('## Included source: `SKILL.md`', output)
-                self.assertNotIn('description:', output)
+                # YAML metadata is not part of a playbook. A report field such as
+                # "Short description:" in the Markdown body is ordinary content.
+                entry = (ROOT / 'skills' / name / 'SKILL.md').read_text(encoding='utf-8')
+                _, header, body = entry.split('---\n', 2)
+                for field in header.splitlines():
+                    if field.strip():
+                        self.assertNotIn(field, output)
+                exported = output.split('## Included source: `SKILL.md`', 1)[1].lstrip()
+                self.assertEqual(body.lstrip().splitlines()[0], exported.splitlines()[0])
                 self.assertIn('SHA-256', output)
                 for notice in ('LICENSE', 'THIRD_PARTY_NOTICES.md', 'licenses/gstack-MIT.txt'):
                     self.assertIn((ROOT / notice).read_text(encoding='utf-8').strip(), output)
                 self.assertNotRegex(output, r'\]\((?:references/|\.\./)')
                 self.assertNotIn(str(ROOT), output)
                 self.assertLess(len(output.encode('utf-8')), exporter.DEFAULT_MAX_BYTES)
+
+    def test_export_strips_discovery_metadata_but_preserves_report_fields(self):
+        with tempfile.TemporaryDirectory() as t:
+            body = '2. **Short description:** affected task and actor'
+            source, _ = self.sources(t, body)
+            with patch.object(exporter, 'ROOT', source):
+                output = exporter.export_playbook('oq-explore')
+            self.assertNotIn('Synthetic export fixture', output)
+            self.assertNotIn('name: "oq-explore"', output)
+            self.assertIn(body, output)
 
     def test_transitive_references_cycles_and_anchors(self):
         with tempfile.TemporaryDirectory() as t:
